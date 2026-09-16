@@ -31,7 +31,7 @@ Exit CatX from its tray menu before running the newer installer. For portable us
 Run PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\CatX-Setup-1.3.0.exe -Algorithm SHA256
+Get-FileHash .\CatX-Setup-1.4.0.exe -Algorithm SHA256
 ```
 
 Compare the result with the matching filename in the release's `SHA256SUMS.txt`. Adjust the filename for the version you downloaded.

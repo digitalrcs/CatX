@@ -7,6 +7,69 @@ namespace CatX.Tests;
 public sealed class ToyMouseBehaviorTests
 {
     [TestMethod]
+    public void LongGiftTripCompletesDespiteNapDeadlineAndExcitedCursor()
+    {
+        var area = new Rect(-3840, -200, 3840, 1600);
+        var cats = Enumerable.Range(0, 2).Select(i => new CatBehavior(area, i, i, 2)).ToArray();
+        var mouse = new ToyMouseBehavior(7);
+        mouse.RequestVisit(); mouse.Step(.05, area, cats, true);
+        SetMouse(mouse, "Activity", MouseActivity.SeekingCheese);
+        SetMouse(mouse, "Position", cats[0].Center);
+        SetMouse(mouse, "Hunter", cats[0]);
+        cats[0].PreviewPose(CatMood.MouseChase, .05);
+        Assert.IsTrue(mouse.TryCatch(cats[0]));
+        SetField(cats[0], "_napIn", .01);
+        var travelSeconds = 0d;
+        var stillDeliveringAfterOldLimit = false;
+        for (var i = 0; i < 1200 && mouse.Meals == 0; i++)
+        {
+            mouse.Step(.05, area, cats, true);
+            if (mouse.Activity == MouseActivity.Offering)
+            {
+                travelSeconds += .05;
+                if (travelSeconds > 12 && mouse.Gifts == 0) stillDeliveringAfterOldLimit = true;
+            }
+            foreach (var cat in cats)
+                cat.Step(.05, area, new Point(-1800 + i % 2 * 350, 400), cats, mouse);
+        }
+        Assert.IsTrue(stillDeliveringAfterOldLimit, "Long deliveries must outlive the former 10-second deadline.");
+        Assert.AreEqual(1, mouse.Gifts);
+        Assert.AreEqual(1, mouse.Meals);
+        Assert.AreEqual(0, mouse.Escapes);
+        Assert.IsGreaterThan(20d, travelSeconds);
+    }
+
+    [TestMethod]
+    public void RandomHunterIsExclusiveAndPettingPassesTheTurnToAnotherCat()
+    {
+        var area = new Rect(0, 0, 1920, 1080);
+        var cats = Enumerable.Range(0, 8).Select(i => new CatBehavior(area, i, i, 8) { ChaseCursor = false }).ToArray();
+        var mouse = new ToyMouseBehavior(42);
+        var hunters = new HashSet<CatBehavior>();
+        for (var trip = 0; trip < 30; trip++)
+        {
+            mouse.Reset(); mouse.RequestVisit();
+            mouse.Step(.05, area, cats, true);
+            mouse.Step(.05, area, cats, true);
+            Assert.IsNotNull(mouse.Hunter);
+            hunters.Add(mouse.Hunter);
+        }
+        Assert.IsGreaterThan(3, hunters.Count);
+        var previousHunter = mouse.Hunter!;
+        previousHunter.BeginPetting();
+        mouse.Step(.05, area, cats, true);
+        Assert.AreNotSame(previousHunter, mouse.Hunter);
+        Assert.AreEqual(CatMood.SettlingForPets, previousHunter.Mood);
+        SetMouse(mouse, "Activity", MouseActivity.SeekingCheese);
+        var bystander = cats.First(cat => cat != mouse.Hunter && cat != previousHunter);
+        bystander.PreviewPose(CatMood.MouseChase, .05);
+        SetMouse(mouse, "Position", bystander.Center);
+        Assert.IsFalse(mouse.TryCatch(bystander), "A bystander cannot steal the designated hunter's catch.");
+        mouse.Reset();
+        Assert.IsNull(mouse.Hunter);
+    }
+
+    [TestMethod]
     public void StalledMouseCommitsToEscapeThenResumesCheeseTrip()
     {
         var area = new Rect(-1280, -100, 1280, 800);
@@ -35,7 +98,7 @@ public sealed class ToyMouseBehaviorTests
     }
 
     [TestMethod]
-    public void CapturedMouseIsOfferedWithHeartsThenReleased()
+    public void CapturedMouseIsOfferedWithHeartsThenEatenWithoutEscape()
     {
         var area = new Rect(0, 0, 1280, 800);
         var cats = Enumerable.Range(0, 2).Select(i => new CatBehavior(area, i, i, 2) { ChaseCursor = false }).ToArray();
@@ -43,6 +106,7 @@ public sealed class ToyMouseBehaviorTests
         mouse.RequestVisit(); mouse.Step(.05, area, cats, true);
         SetMouse(mouse, "Activity", MouseActivity.SeekingCheese);
         SetMouse(mouse, "Position", cats[0].Center);
+        SetMouse(mouse, "Hunter", cats[0]);
         cats[0].PreviewPose(CatMood.MouseChase, .05);
         Assert.IsTrue(mouse.TryCatch(cats[0]));
         var offered = false;
@@ -60,14 +124,17 @@ public sealed class ToyMouseBehaviorTests
             mouse.Step(.05, area, cats, true);
             foreach (var cat in cats) cat.Step(.05, area, new Point(), cats, mouse);
         }
-        Assert.AreEqual(MouseActivity.SeekingCheese, mouse.Activity);
+        Assert.AreEqual(MouseActivity.Eaten, mouse.Activity);
+        Assert.AreEqual(1, mouse.Meals);
+        Assert.AreEqual(CatMood.Eating, cats[1].Mood);
+        Assert.AreEqual(0, mouse.Escapes);
         Assert.IsNull(mouse.GiftCarrier);
         Assert.AreEqual(1, mouse.Catches);
         Assert.IsTrue(cats.All(cat => !mouse.TryCatch(cat)));
     }
 
     [TestMethod]
-    public void GiftTimeoutAndRemovedRecipientReleaseMouseAndResetClearsRecovery()
+    public void StalledGiftAndRemovedRecipientReleaseMouseAndResetClearsRecovery()
     {
         foreach (var removeFriend in new[] { false, true })
         {
@@ -77,6 +144,7 @@ public sealed class ToyMouseBehaviorTests
             mouse.RequestVisit(); mouse.Step(.05, area, cats, true);
             SetMouse(mouse, "Activity", MouseActivity.SeekingCheese);
             SetMouse(mouse, "Position", cats[0].Center);
+            SetMouse(mouse, "Hunter", cats[0]);
             cats[0].PreviewPose(CatMood.MouseChase, .05);
             Assert.IsTrue(mouse.TryCatch(cats[0]));
             for (var i = 0; i < 45; i++) mouse.Step(.05, area, cats, true);
@@ -92,6 +160,8 @@ public sealed class ToyMouseBehaviorTests
             mouse.RequestVisit(); mouse.Step(.05, area, cats, true);
             SetMouse(mouse, "Activity", MouseActivity.SeekingCheese);
             SetMouse(mouse, "Position", cats[0].Center);
+            SetMouse(mouse, "Hunter", cats[0]);
+            SetField(cats[0], "_caughtFor", 0d);
             cats[0].PreviewPose(CatMood.MouseChase, .05);
             Assert.IsTrue(mouse.TryCatch(cats[0]), "Reset must clear temporary escape protection.");
         }
@@ -99,8 +169,8 @@ public sealed class ToyMouseBehaviorTests
 
     private static void SetMouse(ToyMouseBehavior mouse, string name, object value) =>
         typeof(ToyMouseBehavior).GetProperty(name)!.SetValue(mouse, value);
-    private static void SetField(ToyMouseBehavior mouse, string name, object value) =>
-        typeof(ToyMouseBehavior).GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(mouse, value);
+    private static void SetField(object instance, string name, object value) =>
+        instance.GetType().GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(instance, value);
 
     [TestMethod]
     public void MouseFindsCheeseCarriesItAndDeliversThroughSameHole()
@@ -151,7 +221,7 @@ public sealed class ToyMouseBehaviorTests
     }
 
     [TestMethod]
-    public void EightCatsFollowOneMouseWithoutDelayingNaps()
+    public void EightCatsTakeTurnsFollowingOneMouseWithoutDelayingNaps()
     {
         var area = new Rect(0, 0, 1920, 1080);
         var cats = Enumerable.Range(0, 8).Select(i => new CatBehavior(area, i, i, 8) { ChaseCursor = false }).ToArray();
@@ -159,7 +229,7 @@ public sealed class ToyMouseBehaviorTests
         var returns = 0;
         var followers = new HashSet<CatBehavior>();
         var sleepers = new HashSet<CatBehavior>();
-        for (var i = 0; i < 180 * 60; i++)
+        for (var i = 0; i < 600 * 60; i++)
         {
             var previous = mouse.Position;
             var wasVisible = mouse.Visible;
@@ -174,9 +244,10 @@ public sealed class ToyMouseBehaviorTests
                 if (cat.Mood == CatMood.Sleeping) sleepers.Add(cat);
                 Assert.IsTrue(area.Contains(new Rect(cat.Position, new Size(CatBehavior.Width, CatBehavior.Height))));
             }
+            Assert.IsLessThanOrEqualTo(1, cats.Count(cat => cat.Mood == CatMood.MouseChase), "Only the selected hunter may chase.");
         }
         Assert.IsGreaterThan(0, returns, "The shared mouse must be able to return even with eight cats.");
-        Assert.HasCount(8, followers);
+        Assert.IsGreaterThan(1, followers.Count, "Hunting should rotate among randomly selected cats.");
         Assert.HasCount(8, sleepers);
     }
 

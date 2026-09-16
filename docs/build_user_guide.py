@@ -20,7 +20,7 @@ from reportlab.platypus import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "output" / "pdf" / "CatX-User-Guide-v1.3.0.pdf"
+OUTPUT = ROOT / "output" / "pdf" / "CatX-User-Guide-v1.4.0.pdf"
 LOGO = ROOT / "src" / "CatX" / "Assets" / "DigitalRCS_Logo.png"
 CAT_ICON = ROOT / "src" / "CatX" / "Assets" / "catx-app-icon.png"
 
@@ -212,7 +212,7 @@ def build_pdf():
             icon,
             Spacer(1, 0.18 * inch),
             Paragraph("CatX Keyboard Guard", title),
-            Paragraph("User Guide - Version 1.3.0", subtitle),
+            Paragraph("User Guide - Version 1.4.0", subtitle),
             Spacer(1, 0.22 * inch),
             callout(
                 "A friendly Windows 11 keyboard guard for the moments when your cat decides the keyboard is the best seat in the house.",
@@ -280,7 +280,6 @@ def build_pdf():
         [Paragraph("Setting", table_header), Paragraph("What it controls", table_header)],
         [Paragraph("Desktop cat", small), Paragraph("Ctrl-click up to eight original or realistic cat names. Click the arrow again, click outside, or press Escape to close the list. Clear the selection for no cats.", small)],
         [Paragraph("Unlock combination", small), Paragraph("The private key combination that restores typing while the guard is active.", small)],
-        [Paragraph("Cat moves every", small), Paragraph("How frequently the animated cat chooses a new desktop location. Disabled when No cat is selected.", small)],
         [Paragraph("Auto-lock after no activity", small), Paragraph("Optional inactivity period. Keyboard or mouse activity resets the timer; the guard enables only after the full period with no input.", small)],
     ]
     settings_table = Table(settings_data, colWidths=[1.5 * inch, 5.0 * inch], repeatRows=1)
@@ -324,9 +323,10 @@ def build_pdf():
                     "The mouse remains available.",
                     "Minimizing CatX moves it to the Windows notification area. Right-click the cat icon to reopen CatX, disable an active keyboard guard, or exit.",
                     "Cats use the starting monitor, greet companions, and nap anywhere in separate reserved spots.",
-                    "One mouse fetches cheese and tries to escape running cats. Cats can catch it, or it can deliver cheese to its hole.",
+                    "One randomly chosen cat chases the shared mouse. The mouse can escape and deliver its cheese.",
                     "If a chase stalls, the mouse commits to a new escape route with brief protection from recapture.",
-                    "A cat can carry a captured mouse to an awake companion as a love offering. Both show hearts before the mouse wriggles free. Visits time out if a companion cannot be reached.",
+                    "A cat carries its catch to an awake companion, who eats it with a non-graphic animation. Deliveries finish before roaming or naps; only a stalled trip triggers recovery.",
+                    "Click a cat to have it lie down. Hold the left mouse button and stroke its body to hear a quiet purr. It gets up after eight seconds without petting.",
                     "Closing CatX removes its keyboard hook and restores normal input.",
                 ],
                 body,

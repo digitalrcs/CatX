@@ -7,6 +7,8 @@ using CatX.Models;
 using CatX.Services;
 using System.Diagnostics;
 using System.Windows.Threading;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
 using Point = System.Windows.Point;
 
 namespace CatX;
@@ -41,6 +43,9 @@ public partial class CatOverlayWindow : Window
     private readonly int _count;
     private CatMood? _previewMood;
     private IReadOnlyList<CatOverlayWindow> _companions = [];
+    private bool _rubbing;
+    private Point _lastRub;
+    private readonly PurrSound _purr = new();
     internal void SetCompanions(IReadOnlyList<CatOverlayWindow> companions) => _companions = companions;
 
 
@@ -91,6 +96,8 @@ public partial class CatOverlayWindow : Window
             _animationTimer.Tick -= RenderTick;
             _clock.Stop();
             _mouse?.Close();
+            _purr.Dispose();
+            if (IsMouseCaptured) ReleaseMouseCapture();
             _frames = null;
             RealisticFrame.Source = null;
         };
@@ -130,7 +137,71 @@ public partial class CatOverlayWindow : Window
         base.OnSourceInitialized(e);
         var handle = new WindowInteropHelper(this).Handle;
         var style = GetWindowLongPtr(handle, GwlExStyle).ToInt64();
-        SetWindowLongPtr(handle, GwlExStyle, new IntPtr(style | WsExTransparent | WsExNoActivate | WsExToolWindow));
+        SetWindowLongPtr(handle, GwlExStyle, new IntPtr((style & ~WsExTransparent) | WsExNoActivate | WsExToolWindow));
+        HwndSource.FromHwnd(handle)?.AddHook(PetWindowMessage);
+    }
+
+    private IntPtr PetWindowMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message == 0x21) { handled = true; return new IntPtr(3); } // MA_NOACTIVATE
+        if (message == 0x84 && !IsMouseCaptured) // WM_NCHITTEST; ignore clear pixels and the shadow.
+        {
+            var packed = lParam.ToInt64();
+            var local = PointFromScreen(new Point((short)(packed & 0xffff), (short)((packed >> 16) & 0xffff)));
+            handled = true;
+            return new IntPtr(IsCatPixel(local) ? 1 : -1);
+        }
+        return IntPtr.Zero;
+    }
+
+    internal bool IsCatPixel(Point point)
+    {
+        if (_frames is not null && RealisticFrame.Source is BitmapSource bitmap)
+        {
+            var p = TranslatePoint(point, RealisticFrame);
+            var x = (int)Math.Floor(p.X); var y = (int)Math.Floor(p.Y);
+            if (x < 0 || y < 0 || x >= bitmap.PixelWidth || y >= bitmap.PixelHeight) return false;
+            var pixel = new byte[4];
+            bitmap.CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0);
+            return pixel[3] > 24;
+        }
+        var hit = VisualTreeHelper.HitTest(CatBody, TranslatePoint(point, CatBody));
+        return hit?.VisualHit is System.Windows.Shapes.Shape shape && shape.IsVisible;
+    }
+
+    private void PettingDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_behavior is null || !IsCatPixel(e.GetPosition(this))) return;
+        // Finish a handoff/meal before accepting petting so its mouse cannot be lost.
+        e.Handled = true;
+        if (_mouseBehavior.GiftCarrier == _behavior || _mouseBehavior.GiftRecipient == _behavior || _behavior.Mood == CatMood.Eating) return;
+        _behavior.BeginPetting();
+        _rubbing = true;
+        _lastRub = e.GetPosition(this);
+        CaptureMouse();
+    }
+
+    private void PettingMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_rubbing || e.LeftButton != MouseButtonState.Pressed || _behavior is null) return;
+        var point = e.GetPosition(this);
+        // Stroke the body of the relaxed lying cat, excluding its head and tail.
+        if (IsCatPixel(point) && point.X is >= 80 and <= 185 && point.Y is >= 105 and <= 215)
+            _behavior.RubBelly((point - _lastRub).Length);
+        _lastRub = point;
+        e.Handled = true;
+    }
+
+    private void PettingUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_rubbing) return;
+        _rubbing = false; _purr.SetPlaying(false);
+        ReleaseMouseCapture(); e.Handled = true;
+    }
+
+    private void PettingCaptureLost(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        _rubbing = false; _purr.SetPlaying(false);
     }
 
     private void UpdateBehaviorPreferences()
@@ -138,7 +209,6 @@ public partial class CatOverlayWindow : Window
         if (_behavior is null) return;
         _behavior.ChaseCursor = _settings.ChaseCursor;
         _behavior.PlayfulMouse = _settings.PlayfulMouse;
-        _behavior.RoamSeconds = _settings.RoamEverySeconds;
     }
 
     private void UpdateArea(System.Windows.Forms.Screen screen)
@@ -179,6 +249,7 @@ public partial class CatOverlayWindow : Window
         Top = _behavior.Position.Y;
         DirectionTransform.ScaleX = _behavior.Facing;
         RenderPose(dt);
+        _purr.SetPlaying(_rubbing && _behavior.Purring);
         if (_mouse is not null)
         {
             if (_mouseBehavior.Visible)
@@ -196,20 +267,22 @@ public partial class CatOverlayWindow : Window
         var cat = _behavior!;
         var excited = cat.Mood is CatMood.CursorChase or CatMood.MouseChase;
         var moving = cat.Speed > 8;
-        MoodIndicator.Text = cat.LoveOffering ? "\u2665" : cat.CaughtMouse ? "\u2605" : cat.Mood == CatMood.Sleeping ? "z z" : cat.Greeting ? "\u2665" : excited ? "!" : "";
+        MoodIndicator.Text = cat.Purring ? "purr \u2665" : cat.BeingPetted ? "\u2665" : cat.Mood == CatMood.Eating ? "yum" : cat.LoveOffering ? "\u2665" : cat.CaughtMouse ? "\u2605" : cat.Mood == CatMood.Sleeping ? "z z" : cat.Greeting ? "\u2665" : excited ? "!" : "";
         // Keep the status glyph readable when the complete artwork is mirrored.
         MoodIndicator.RenderTransform = new ScaleTransform(cat.Facing, 1, 10, 10);
         if (_frames is not null)
         {
             var clip = cat.Mood switch
             {
+                CatMood.SettlingForPets or CatMood.Petting or CatMood.GettingUp => "lie",
+                CatMood.Eating => "eat",
                 CatMood.Sleeping => "sleep",
                 CatMood.LyingDown or CatMood.Waking => "lie",
                 CatMood.Grooming => "groom",
                 CatMood.Sitting => "sit",
                 _ => moving ? cat.Speed > 170 ? "run" : "walk" : "idle"
             };
-            if (_lastClip != clip || (cat.Mood == CatMood.Waking && _previousMood != cat.Mood))
+            if (_lastClip != clip || (cat.Mood is CatMood.Waking or CatMood.GettingUp && _previousMood != cat.Mood))
             {
                 _clipTime = 0;
                 _lastClip = clip;
@@ -217,14 +290,14 @@ public partial class CatOverlayWindow : Window
             else _clipTime += dt * (moving && clip is "walk" or "run" ? Math.Clamp(cat.Speed / (clip == "run" ? 285 : 120), .35, 1.4) : 1);
             // Alpha-blending full-body poses draws both sets of legs. Display exactly
             // one complete pose; elapsed-time locomotion remains smoothly interpolated.
-            RealisticFrame.Source = _frames.Sample(clip, _clipTime, cat.Mood == CatMood.Waking);
+            RealisticFrame.Source = _frames.Sample(clip, _clipTime, cat.Mood is CatMood.Waking or CatMood.GettingUp);
             _previousMood = cat.Mood;
             return;
         }
 
         _stride += dt * Math.Clamp(cat.Speed / 120, 0, 2.5) * 10;
         var stride = Math.Sin(_stride);
-        var resting = cat.Mood is CatMood.Sleeping or CatMood.LyingDown;
+        var resting = cat.Mood is CatMood.Sleeping or CatMood.LyingDown or CatMood.SettlingForPets or CatMood.Petting;
         var sitting = cat.Mood is CatMood.Sitting or CatMood.Grooming;
         var scale = resting ? .50 : sitting ? .82 : 1;
         _restScale += (scale - _restScale) * (1 - Math.Exp(-4 * dt));
@@ -232,8 +305,8 @@ public partial class CatOverlayWindow : Window
         var sleepPhase = cat.MoodTime % 4;
         TailTipRotate.Angle = cat.Mood == CatMood.Sleeping && sleepPhase < 1.8
             ? 9 * Math.Pow(Math.Sin(Math.PI * sleepPhase / 1.8), 2) * Math.Sin(sleepPhase * Math.Tau * 1.6) : 0;
-        OpenEyes.Visibility = resting ? Visibility.Collapsed : Visibility.Visible;
-        ClosedEyes.Visibility = resting ? Visibility.Visible : Visibility.Collapsed;
+        OpenEyes.Visibility = resting || cat.BeingPetted ? Visibility.Collapsed : Visibility.Visible;
+        ClosedEyes.Visibility = resting || cat.BeingPetted ? Visibility.Visible : Visibility.Collapsed;
         Canvas.SetTop(CatBody, 44 + (moving ? Math.Abs(stride) * -3 : 0));
         var grooming = cat.Mood == CatMood.Grooming;
         var groomPhase = cat.MoodTime % 8;
@@ -244,7 +317,7 @@ public partial class CatOverlayWindow : Window
         Canvas.SetTop(FrontLeg, 116 - (grooming ? earRub*24 : 0));
         Tongue.Visibility = grooming && groomPhase is >= 1 and < 3.2 && Math.Sin((groomPhase-1)*Math.Tau*1.8) > .3 ? Visibility.Visible : Visibility.Collapsed;
         BackLegRotate.Angle = moving ? -stride * 19 : resting ? -65 : sitting ? -35 : 0;
-        HeadTilt.Angle = grooming ? pawUp*(6 + (groomPhase < 3.2 ? Math.Sin(groomPhase*11.3)*3 : earRub*6)) : resting ? 12 : 0;
+        HeadTilt.Angle = cat.Mood == CatMood.Eating ? 16 + 6 * Math.Sin(cat.MoodTime * 12) : grooming ? pawUp*(6 + (groomPhase < 3.2 ? Math.Sin(groomPhase*11.3)*3 : earRub*6)) : resting ? 12 : 0;
     }
 
     internal static double ScaleForTravel(double currentX, double targetX) => targetX >= currentX ? -1 : 1;

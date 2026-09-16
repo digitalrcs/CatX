@@ -10,7 +10,6 @@
 | **Chase playful cursor** | Lets quick cursor direction changes excite the cats. |
 | **Toy mouse visits** | Enables one shared mouse and its cheese trips. |
 | **Unlock combination** | Selects the shortcut that restores ordinary keyboard input. |
-| **Cat moves every** | Sets the normal roaming interval: 5, 8, 15, or 30 seconds. |
 | **Auto-lock after no activity** | Enables protection after the selected idle period; **Off** keeps activation manual. |
 | **Enable keyboard guard** | Starts keyboard protection and shows your chosen cats. |
 
@@ -23,6 +22,14 @@ Click a name for a single selection. Hold **Ctrl** while clicking to add or remo
 The list stays open while you choose. Click its arrow again, click outside it, or press **Escape** to close it. There are no checkboxes inside the list. **No cats / clear selection** removes the cats while keeping keyboard protection available.
 
 Cats appear when the keyboard guard is enabled. Their activities happen naturally.
+
+## Natural movement and petting
+
+Cats use random pauses between activities. The movement-interval selector has been removed. A cat carrying a mouse finishes its handoff before switching to roaming, naps, or cursor play. Long journeys have no fixed deadline; recovery applies only if the cat stops making progress.
+
+Click a cat to have it lie down comfortably. Hold the left mouse button and stroke the middle of its body to hear a quiet purr. Release to stop the sound. After eight seconds without petting, it gets up. Cats finish a handoff or meal before accepting petting.
+
+The main-page illustration winks, swishes its tail, sits, and lies down in place. The safety message remains visible below the scrolling settings.
 
 ## Automatic protection
 

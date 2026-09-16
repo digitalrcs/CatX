@@ -15,6 +15,8 @@ public partial class MainWindow : Window
     private readonly SettingsService _settingsService = new();
     private readonly KeyboardGuard _keyboardGuard = new();
     private readonly DispatcherTimer _autoLockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly DispatcherTimer _heroTimer = new() { Interval = TimeSpan.FromMilliseconds(33) };
+    private readonly System.Diagnostics.Stopwatch _heroClock = new();
     private AppSettings _settings;
     private readonly List<CatOverlayWindow> _overlays = [];
     private Forms.NotifyIcon? _trayIcon;
@@ -29,6 +31,24 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _heroTimer.Tick += HeroTimer_Tick;
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) { _heroClock.Start(); _heroTimer.Start(); }
+            else { _heroTimer.Stop(); _heroClock.Stop(); }
+        };
+        Loaded += (_, _) =>
+        {
+            // Keep the taller default usable on small displays and at high DPI.
+            var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            var pixels = Forms.Screen.FromHandle(handle).WorkingArea;
+            var transform = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity;
+            var work = new Rect(transform.Transform(new System.Windows.Point(pixels.Left, pixels.Top)),
+                transform.Transform(new System.Windows.Point(pixels.Right, pixels.Bottom)));
+            MinHeight = Math.Min(MinHeight, work.Height);
+            Height = Math.Min(Height, work.Height);
+            Top = Math.Clamp(Top, work.Top, Math.Max(work.Top, work.Bottom - Height));
+        };
         PreviewMouseDown += MainWindow_PreviewMouseDown;
         Deactivated += MainWindow_Deactivated;
         _settings = _reviewOnly ? new AppSettings { CatStyle = "Realistic Tabby", CatCount = 3,
@@ -47,11 +67,31 @@ public partial class MainWindow : Window
         }
     }
 
+    private void HeroTimer_Tick(object? sender, EventArgs e) => AnimateHero(_heroClock.Elapsed.TotalSeconds);
+
+    internal void AnimateHero(double seconds)
+    {
+        // A quiet 24-second loop, anchored at the original illustration's feet.
+        // Smooth pose changes; no desktop window, roaming, or guard interaction.
+        static double Ease(double t) { t = Math.Clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+        var t = seconds % 24;
+        var sit = Ease((t - 5) / 1.5) * (1 - Ease((t - 12) / 1.5));
+        var lie = Ease((t - 12) / 1.5) * (1 - Ease((t - 21) / 2));
+        HeroRest.ScaleY = 1 - .2 * sit - .48 * lie;
+        HeroFrontPaw.Angle = 65 * lie;
+        HeroBackPaw.Angle = -35 * sit - 60 * lie;
+        HeroTail.Angle = (4 + 3 * (1 - lie)) * Math.Sin(seconds * 1.6);
+        var wink = Ease((t - 2.5) / .18) * (1 - Ease((t - 2.9) / .25));
+        var blinkPhase = seconds % 5;
+        var blink = Ease((blinkPhase - 4.4) / .12) * (1 - Ease((blinkPhase - 4.58) / .16));
+        HeroLeftEye.ScaleY = 1 - .92 * Math.Max(lie, Math.Max(wink, blink));
+        HeroRightEye.ScaleY = 1 - .92 * Math.Max(lie, blink);
+    }
+
     private void LoadSettingsIntoControls()
     {
         CatPicker.ItemsSource = CatRoster.Styles;
         SelectByTag(UnlockCombo, _settings.UnlockChord.ToString());
-        SelectByTag(RoamCombo, _settings.RoamEverySeconds.ToString());
         SelectByTag(AutoLockCombo, _settings.AutoLockAfterSeconds.ToString());
         ChaseCursorCheck.IsChecked = _settings.ChaseCursor;
         PlayfulMouseCheck.IsChecked = _settings.PlayfulMouse;
@@ -95,9 +135,8 @@ public partial class MainWindow : Window
 
     private void PreferenceChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loading || UnlockCombo.SelectedItem is not ComboBoxItem unlock || RoamCombo.SelectedItem is not ComboBoxItem roam || AutoLockCombo.SelectedItem is not ComboBoxItem autoLock) return;
+        if (_loading || UnlockCombo.SelectedItem is not ComboBoxItem unlock || AutoLockCombo.SelectedItem is not ComboBoxItem autoLock) return;
         _settings.UnlockChord = Enum.Parse<UnlockChord>(unlock.Tag?.ToString() ?? nameof(UnlockChord.CtrlAltK));
-        _settings.RoamEverySeconds = int.Parse(roam.Tag?.ToString() ?? "8");
         _settings.AutoLockAfterSeconds = int.Parse(autoLock.Tag?.ToString() ?? "0");
         SaveSettings();
         ApplyCatPreferences();
@@ -241,7 +280,6 @@ public partial class MainWindow : Window
         CatPickerButton.IsEnabled = CatPicker.IsEnabled = !locked && !_reviewing;
         if (!CatPickerButton.IsEnabled) CatPickerPopup.IsOpen = false;
         UnlockCombo.IsEnabled = AutoLockCombo.IsEnabled = !locked && !_reviewing;
-        RoamCombo.IsEnabled = !locked && !_reviewing && _settings.CatStyle != "No cat";
         GuardButton.IsEnabled = !_reviewOnly;
         if (_reviewOnly) UnlockCombo.IsEnabled = AutoLockCombo.IsEnabled = false;
         ChaseCursorCheck.IsEnabled = PlayfulMouseCheck.IsEnabled = _settings.CatStyle != "No cat";
@@ -325,6 +363,9 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         _autoLockTimer.Stop();
+        _heroTimer.Stop();
+        _heroTimer.Tick -= HeroTimer_Tick;
+        _heroClock.Stop();
         _keyboardGuard.Dispose();
         CloseCats();
         if (_trayIcon is not null)

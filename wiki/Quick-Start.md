@@ -17,6 +17,6 @@
 - Use **No cats / clear selection** for keyboard protection without cats.
 - Minimize CatX to keep it in the notification area. Double-click its cat icon to reopen it.
 
-The animations are click-through. Your mouse stays available while the keyboard is guarded.
+Click a cat to have it lie down, then hold the left button and stroke its body to hear a purr. Clear space around cats stays click-through, and the mouse remains usable while the keyboard is guarded.
 
 **Next:** [Everyday controls](User-Guide) · [Meet the cats](Cats-and-Behaviors) · [Recovery help](Safety-and-Recovery)

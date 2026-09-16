@@ -1,6 +1,6 @@
 # CatX Keyboard Guard - User Guide
 
-**Version 1.3.0**
+**Version 1.4.0**
 **Dan Roberts - DigitalRCS**
 
 CatX is a friendly Windows 11 keyboard guard for moments when a cat decides the keyboard is the best seat in the house. It temporarily ignores ordinary keyboard input while keeping the mouse available and showing an animated desktop cat.
@@ -29,13 +29,19 @@ Open **Choose your cats** and Ctrl-click up to eight names. Selected names are h
 
 Cats roam, greet companions, groom, and nap anywhere on the starting monitor. Each reserves a separate sleeping spot, so they can rest beside each other. Naps last 30-45 seconds; rapid back-and-forth cursor movement can wake a cat for play.
 
-One shared mouse finds visible cheese, carries it toward its hole, and tries to evade cats. Cats can run and catch it; some mouse trips succeed and display **+1 cheese**. A catch produces a brief playful celebration. **Chase playful cursor** and **Toy mouse visits** can be changed independently while cats are active. The hole stays stationary during a trip. No animation intercepts clicks.
+One shared mouse finds visible cheese, carries it toward its hole, and tries to evade cats. Cats can run and catch it; some mouse trips succeed and display **+1 cheese**. A catch produces a brief playful celebration. **Chase playful cursor** and **Toy mouse visits** can be changed independently while cats are active. The hole stays stationary during a trip. The toy mouse remains click-through; the cat artwork accepts clicks for petting.
 
-If the mouse hovers or cannot make progress near cats for roughly 2.5 seconds, it commits to a different escape route with brief protection from recapture. A cat can carry a captured mouse to an awake companion as a love offering. Both display hearts; the recipient briefly holds the mouse before it wriggles free and resumes its cheese trip. An unreachable companion cannot hold up the scene: the visit times out and releases the mouse.
+One randomly chosen eligible cat chases the mouse at a time. If that cat starts resting or being petted, another eligible cat can take over. If the mouse hovers or cannot make progress near cats for roughly 2.5 seconds, it commits to a different escape route with brief protection from recapture. A cat can carry a captured mouse to an awake companion as a love offering. Both display hearts; the recipient eats the gift with a non-graphic animation. That mouse does not escape, and a new mouse visit begins later. An unreachable companion cannot hold up the scene: an incomplete visit times out and releases the mouse.
+
+### Pet a cat
+
+Click the cat artwork to have it lie down comfortably. Once it has settled, hold the left mouse button and move across the middle of its belly to rub it. A quiet purr plays while you rub, with a **purr** and heart indicator. Release the button to stop the sound. The cat stays still for petting and gets up after eight seconds without rubbing. Petting pauses its mouse chase and nap timer. Cats finish a gift handoff or meal before accepting petting.
+
+Only the cat artwork accepts clicks; transparent space around it passes clicks through to the desktop. Petting does not activate the cat window or change the keyboard guard. Purr audio is generated locally and follows the Windows application volume.
 
 There is no Preview cats button or preview-action selector. Enabling the guard shows the selected cats using natural behavior. For a developer review with the keyboard guard disabled, launch `CatX.exe --review`; close the app to end the review.
 
-See [Animated cats](ANIMATED_CATS.md) for more detail. The included v1.3.0 PDF covers the current controls and behaviors.
+See [Animated cats](ANIMATED_CATS.md) for more detail. The included v1.4.0 PDF covers the current controls and behaviors.
 
 ### Unlock combination
 
@@ -45,9 +51,9 @@ Choose one private recovery shortcut and remember it before enabling the guard:
 - `Ctrl + Shift + F12`
 - `Alt + Shift + Pause`
 
-### Cat moves every
+### Natural movement
 
-Choose how frequently the desktop cat moves to a new location. This setting is unavailable when **No cat** is selected.
+Cats choose natural random pauses between activities. A cat carrying a gift completes its trip before returning to roaming, naps, or cursor play. There is no movement-interval selector or fixed delivery deadline. If a delivery genuinely stops making progress for three seconds, the mouse is released instead of leaving the scene stuck.
 
 ### Auto-lock after no activity
 

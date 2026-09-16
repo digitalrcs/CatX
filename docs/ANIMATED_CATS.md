@@ -1,16 +1,26 @@
-# Animated cats in CatX 1.2.0
+# Animated cats in CatX
 
-Select an original cat or one of seven Realistic coats, then use Preview cat or enable the keyboard guard. Preview leaves typing available and pauses auto-lock. Stop preview before changing the selected coat. Click Stop preview, disable the guard, or exit CatX to remove both the cat and any visiting mouse.
+Select original cats or any of seven Realistic coats, then enable the keyboard guard. The developer `--review` launcher shows cats with the guard disabled and saved preferences untouched. Disable the guard or exit CatX to remove the scene.
 
 Cats walk and look around, sit, wash their faces, and nap anywhere in the working area. A cat prefers its current location and reserves a nearby alternative if another cat has claimed it. Reserved nap spots are at least 170 logical pixels apart, allowing neighbors without stacked sleepers. A tiny display waits for a free spot. First bedtime is around 40 seconds plus seven seconds per cat slot; naps last 30–45 seconds, with another bedtime 60–90 seconds after waking. Mouse trips do not interrupt naps. Rapid cursor reversals can wake cats for play.
 
-One shared mouse emerges from a stationary hole, seeks visible cheese, pauses briefly to collect it, and carries it back through the same doorway. Each trip varies its evasiveness. Cats run at up to 260 logical pixels per second; a nimble mouse can dodge at 330, while a slower mouse can be caught. A catch shows a brief non-graphic celebration and ends the trip. A successful return shows **+1 cheese**. Captures and deliveries reset for another trip. Disabling toys, closing the scene, or changing display geometry cancels the active trip and its cheese.
+One shared mouse emerges from a stationary hole, seeks visible cheese, pauses briefly to collect it, and carries it back through the same doorway. Each trip varies its evasiveness. Cats run at up to 260 logical pixels per second; a nimble mouse can dodge at 330, while a slower mouse can be caught. A catch begins a delivery to an awake companion, who eats the mouse with a brief non-graphic animation. A successful return shows **+1 cheese**. Captures and deliveries reset for another trip. Disabling toys, closing the scene, or changing display geometry cancels the active trip and its cheese.
 
 `tools/Export-CheeseChaseReview.ps1` exports actual WPF renderings of seeking, carrying, capture, delivery, and separate naps. Regression tests check both chase outcomes, one winner per capture, continuous bounded motion, cheese delivery, reserved nap spacing, and tiny displays.
 
 The cat dropdown stays open while names are selected or deselected with Ctrl-click. Choose up to eight names, or use **No cats / clear selection**. Saved settings from previous versions still load. The mouse simulation is advanced once per frame by the first cat overlay; all overlays read the same state, and only the first overlay owns a toy window. Run `pwsh -NoProfile -STA -File tools/Test-MultiCatScene.ps1` after a Release build to verify dropdown behavior and the shared-window lifecycle without enabling the guard or changing saved preferences.
 
-The two checkboxes independently enable cursor play and toy mouse visits. Cursor positions are used briefly in memory and are never recorded or sent anywhere. All overlays are click-through and never move or click the actual pointer.
+The two checkboxes independently enable cursor play and toy mouse visits. Cursor positions are used briefly in memory and are never recorded or sent anywhere. The mouse overlay and clear pixels around cats pass clicks through. Cat artwork accepts clicks for petting without activating its window or moving the actual pointer.
+
+## Single hunter, meals, and petting (1.4.0)
+
+The shared mouse selects one eligible hunter at random. Other cats continue their activities. A resting or petted hunter yields its turn. Successful gifts end with the recipient eating the mouse and a **Yum!** indicator; that mouse never escapes the completed handoff. Gift travel has no fixed time limit; only invalid or stalled deliveries trigger escape recovery.
+
+Click a cat to lie down, then hold the left button and move across its belly. Rubbing keeps it relaxed and plays a quiet locally synthesized purr. Releasing the button stops the sound; eight seconds without rubbing leads to getting up. Gift handoffs and meals finish before petting is accepted.
+
+The realistic **eat** clip reuses `eat_1`, adding 40 frames for each of seven coats (280 total). Petting reuses the existing `Lie` animation and holds its resting midpoint; getting up reverses that transition. Vector cats use their relaxed lying pose. There is no rollover. The supplied Blender file is never saved over.
+
+`tools/Test-PettingScene.ps1` checks actual WPF rendering, mirrored belly hit regions, transparent-pixel native hit testing, and purr state. `CatPettingTests` covers transitions, rubbing timeout, nap recovery, and the generated PCM audio.
 
 The cat stays on the monitor where the cursor was when the overlay started, inside its working area above the taskbar. Start a new preview on another monitor to move the companion there. This also avoids crossing empty gaps between monitors. Movement and animation use elapsed time with smooth acceleration; a delayed frame does not cause a large jump.
 

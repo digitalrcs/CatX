@@ -29,7 +29,7 @@ Naps last about **30–45 seconds** and occur naturally over time.
 
 Cats use the working area of the monitor where the cursor was when the guard started. To move them to another monitor, disable the guard, move the cursor to that monitor, and enable it again.
 
-The animated overlays are click-through, so they do not intercept mouse clicks.
+Cat artwork accepts clicks for petting. The toy mouse and clear space around cats remain click-through.
 
 ## About the artwork
 

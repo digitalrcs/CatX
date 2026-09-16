@@ -6,7 +6,7 @@ Enable **Toy mouse visits** to add a shared mouse to the cats' world. There is o
 
 1. The mouse leaves its hole and heads for visible cheese.
 2. It picks up the cheese and carries it toward home.
-3. Nearby cats can run after it.
+3. One randomly chosen eligible cat runs after it. Other cats continue their activities.
 4. The mouse tries to evade them. Some trips succeed; others end in a catch.
 
 A successful delivery displays **+1 cheese**. A catch triggers a brief playful celebration before the next round.
@@ -25,7 +25,9 @@ Sleeping cats do not all abandon their naps for every visit. Let the scene run t
 
 In CatX 1.3.0, a mouse that hovers or stops making progress near cats for roughly 2.5 seconds chooses a committed escape route. Brief protection from recapture gives it time to get clear before normal chasing resumes.
 
-After a catch, the winning cat can carry the mouse to an awake companion. A **For you!** label marks the visit, both cats show hearts, and the recipient briefly holds the mouse before it wriggles free to seek cheese again. Visits time out if a companion cannot be reached, and the mouse is released if the companion disappears.
+After a catch, the winning cat can carry the mouse to an awake companion. A **For you!** label marks the visit, both cats show hearts, and the recipient eats the mouse with a non-graphic **Yum!** animation. That mouse does not escape; a new visit starts later.
+
+Deliveries have no fixed time limit. Both cats stay on task until the handoff completes, even across a wide screen. If the carrier stops making progress for three seconds, or the recipient disappears, the incomplete delivery releases the mouse so the scene keeps moving.
 
 ## Control the activity
 

@@ -16,7 +16,7 @@ Yes. Use **No cats / clear selection**, then enable the guard.
 No. Cats use natural behavior when the guard is enabled. Developers can use the keyboard-safe review mode described in [Building from source](Building-from-Source).
 
 ### Can I still use the mouse?
-Yes. CatX never blocks the mouse, and its animated overlays are click-through.
+Yes. Click a cat to pet it; the toy mouse and clear space around cats remain click-through. The keyboard guard never blocks the mouse.
 
 ### Does it work on every monitor at once?
 The cats stay on the monitor where the cursor was when the guard started. Disable the guard and restart it with the cursor on another monitor to move the scene.

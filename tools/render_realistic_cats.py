@@ -10,7 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--output', required=True)
 parser.add_argument('--preview', action='store_true')
 parser.add_argument('--coats', default='Tabby,Orange,White,Grey,Tuxedo,Black,Bicolor')
-parser.add_argument('--clips', default='walk,run,idle,sit,groom,sleep,lie')
+parser.add_argument('--clips', default='walk,run,idle,sit,groom,sleep,lie,eat')
 parser.add_argument('--save-blend', help='Optional separate review .blend; never use the source path.')
 parser.add_argument('--indices', help='Comma-separated sparse frame indices for pose review only.')
 args = parser.parse_args(sys.argv[sys.argv.index('--')+1:])
@@ -99,6 +99,7 @@ clips = {
     'groom': (authored['groom'], 0,100,50,True),
     'sleep': (authored['sleep'], 0,120,80,True),
     'lie': ('Lie', 0,150,45,False),
+    'eat': ('eat_1', 0,100,40,True),
 }
 coats = {'Tabby':'tiger','Orange':'orang','White':'white','Grey':'grey','Tuxedo':'Bl_wt','Black':'black','Bicolor':'Bl_wt2'}
 manifest = {'width':256,'height':224,'facing':'left','coats':[], 'clips':{}}

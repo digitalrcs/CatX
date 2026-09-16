@@ -46,6 +46,11 @@
       "frames": 45,
       "fps": 9.0,
       "loop": false
+    },
+    "eat": {
+      "frames": 40,
+      "fps": 12.0,
+      "loop": true
     }
   }
 }

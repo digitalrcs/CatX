@@ -3,7 +3,7 @@ using Point = System.Windows.Point;
 
 namespace CatX.Services;
 
-internal enum CatMood { Idle, Walking, Sitting, Grooming, LyingDown, Sleeping, Waking, CursorChase, MouseChase, SocialApproach }
+internal enum CatMood { Idle, Walking, Sitting, Grooming, LyingDown, Sleeping, Waking, CursorChase, MouseChase, SocialApproach, SettlingForPets, Petting, GettingUp, Eating }
 
 /// <summary>Time-based motion and play decisions shared by vector and Blender-rendered cats.</summary>
 internal sealed class CatBehavior
@@ -27,8 +27,13 @@ internal sealed class CatBehavior
     private double _caughtFor;
     private double _loveFor;
     public bool LoveOffering => _loveFor > 0;
+    private double _petIdle;
+    private double _purrFor;
+    public bool Purring => _purrFor > 0 && Mood == CatMood.Petting;
+    public bool BeingPetted => Mood is CatMood.SettlingForPets or CatMood.Petting or CatMood.GettingUp;
+    internal bool CanChaseMouse => CanAcceptGift && _chaseFor <= 0 && _caughtFor <= 0 && _loveFor <= 0 && Mood != CatMood.Grooming;
     internal bool CanAcceptGift => PlayfulMouse && !_goingToBed && _napIn > 0
-        && Mood is not (CatMood.Sleeping or CatMood.LyingDown or CatMood.Waking);
+        && !BeingPetted && Mood is not (CatMood.Sleeping or CatMood.LyingDown or CatMood.Waking or CatMood.Eating);
     public bool CaughtMouse => _caughtFor > 0;
     public Point Position { get; private set; }
     public CatMood Mood { get; private set; } = CatMood.Idle;
@@ -37,7 +42,6 @@ internal sealed class CatBehavior
     public double Speed => _velocity.Length;
     public bool ChaseCursor { get; set; } = true;
     public bool PlayfulMouse { get; set; } = true;
-    public int RoamSeconds { get; set; } = 8;
     public Point Center => Position + new Vector(Width / 2, Height * .68);
 
     public CatBehavior(Rect area, int? seed = null, int slot = 0, int count = 1)
@@ -59,8 +63,28 @@ internal sealed class CatBehavior
         MoodTime += dt;
         _caughtFor = Math.Max(0, _caughtFor - dt);
         _loveFor = Math.Max(0, _loveFor - dt);
-        // A gift is a short, bounded visit. The recipient waits so the giver can
-        // actually arrive; the mouse owns the timeout and release lifecycle.
+        _purrFor = Math.Max(0, _purrFor - dt);
+        if (BeingPetted)
+        {
+            Position = Clamp(Position, area);
+            _velocity = new Vector();
+            if (Mood == CatMood.SettlingForPets && MoodTime >= 2.5) Change(CatMood.Petting);
+            else if (Mood == CatMood.Petting)
+            {
+                _petIdle -= dt;
+                if (_petIdle <= 0) Change(CatMood.GettingUp);
+            }
+            else if (Mood == CatMood.GettingUp && MoodTime >= 2) { _napIn = Math.Max(_napIn, 15); Rest(); }
+            return;
+        }
+        if (Mood == CatMood.Eating)
+        {
+            _velocity = new Vector();
+            if (MoodTime >= 3.34) Rest();
+            return;
+        }
+        // Catching and gifting own the cat until the task completes. The recipient
+        // waits, and normal naps/cursor play/activity decisions cannot interrupt.
         if (mouse?.GiftCarrier == this || mouse?.GiftRecipient == this || _loveFor > 0)
         {
             var recipient = mouse?.GiftRecipient;
@@ -99,8 +123,7 @@ internal sealed class CatBehavior
             NapSpot = null;
         }
 
-        var followMouse = PlayfulMouse && mouse?.IsCatchable == true && _chaseFor <= 0 && _napIn > 0
-            && !_goingToBed && _caughtFor <= 0 && Mood is not (CatMood.Sleeping or CatMood.LyingDown or CatMood.Waking or CatMood.Grooming);
+        var followMouse = CanChaseMouse && mouse?.IsCatchable == true && mouse.Hunter == this;
         if (followMouse) Change(CatMood.MouseChase);
 
         if (Mood == CatMood.CursorChase)
@@ -249,6 +272,32 @@ internal sealed class CatBehavior
         _decisionIn = 3;
     }
 
+    internal void StopMouseChase()
+    {
+        if (Mood == CatMood.MouseChase) { _velocity = new Vector(); Rest(); }
+    }
+
+    internal void EatMouse()
+    {
+        _loveFor = 0; _caughtFor = 0; _velocity = new Vector();
+        Change(CatMood.Eating);
+    }
+
+    public void BeginPetting()
+    {
+        _petIdle = 8;
+        if (BeingPetted && Mood != CatMood.GettingUp) return;
+        _friend = null; _goingToBed = false; NapSpot = null;
+        _chaseFor = 0; _caughtFor = 0; _loveFor = 0; _velocity = new Vector();
+        Change(CatMood.SettlingForPets);
+    }
+
+    public void RubBelly(double distance)
+    {
+        if (Mood != CatMood.Petting || distance < 2) return;
+        _petIdle = 8; _purrFor = .35;
+    }
+
     internal void PreviewPose(CatMood mood, double dt)
     {
         Change(mood);
@@ -269,7 +318,7 @@ internal sealed class CatBehavior
         Rest();
     }
 
-    private void Rest() { Change(CatMood.Idle); _decisionIn = Math.Clamp(RoamSeconds, 2, 60); }
+    private void Rest() { Change(CatMood.Idle); _decisionIn = 3 + _random.NextDouble() * 7; }
     private void Change(CatMood mood) { if (Mood == mood) return; Mood = mood; MoodTime = 0; }
     internal static Point Clamp(Point p, Rect area) => new(
         Math.Clamp(p.X, area.Left, Math.Max(area.Left, area.Right - Width)),

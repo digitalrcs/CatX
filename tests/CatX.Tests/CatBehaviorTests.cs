@@ -137,7 +137,7 @@ public sealed class CatBehaviorTests
         var area = new Rect(0, 0, 1920, 1080);
         for (var seed = 0; seed < 20; seed++)
         {
-            var cat = new CatBehavior(area, seed) { RoamSeconds = 60 };
+            var cat = new CatBehavior(area, seed);
             var mouse = new ToyMouseBehavior(seed);
             var sleepStarted = -1d;
             var sleptFor = 0d;

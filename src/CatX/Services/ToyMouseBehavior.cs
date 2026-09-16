@@ -3,7 +3,7 @@ using Point = System.Windows.Point;
 
 namespace CatX.Services;
 
-internal enum MouseActivity { Hidden, Emerging, SeekingCheese, Collecting, Returning, Entering, Caught, Offering, Delivered }
+internal enum MouseActivity { Hidden, Emerging, SeekingCheese, Collecting, Returning, Entering, Caught, Offering, Eaten, Delivered }
 
 /// <summary>One shared mouse makes cheese trips. Speed and steering vary per trip,
 /// allowing real catches as well as successful escapes, without teleporting.</summary>
@@ -23,9 +23,13 @@ internal sealed class ToyMouseBehavior
     private CatBehavior? _captor;
     private CatBehavior? _recipient;
     private bool _presenting;
+    private double _giftBestDistance;
+    private double _giftStalledFor;
     public int Escapes { get; private set; }
     public int Gifts { get; private set; }
-    internal CatBehavior? GiftCarrier => Activity == MouseActivity.Offering ? _captor : null;
+    public int Meals { get; private set; }
+    public CatBehavior? Hunter { get; private set; }
+    internal CatBehavior? GiftCarrier => Activity is MouseActivity.Caught or MouseActivity.Offering ? _captor : null;
     internal CatBehavior? GiftRecipient => Activity == MouseActivity.Offering ? _recipient : null;
     public const double WalkSpeed = 80;
     public const double EscapeSpeed = 330;
@@ -48,17 +52,19 @@ internal sealed class ToyMouseBehavior
     {
         Activity = MouseActivity.Hidden; _wait = 12; _pause = 0; CarryingCheese = false;
         _escapeFor = 0; _captor = _recipient = null; _presenting = false; ResetWatch();
+        SetHunter(null);
     }
 
     public bool TryCatch(CatBehavior cat)
     {
-        if (_escapeFor > 0 || !IsCatchable || !cat.PlayfulMouse || cat.Mood != CatMood.MouseChase || (cat.Center - Position).Length > CatchDistance) return false;
+        if (cat != Hunter || !cat.CanChaseMouse || _escapeFor > 0 || !IsCatchable || cat.Mood != CatMood.MouseChase || (cat.Center - Position).Length > CatchDistance) return false;
         Activity = MouseActivity.Caught;
         if (CarryingCheese) CheesePosition = Position;
         CarryingCheese = false;
         _pause = 2;
         Catches++;
         _captor = cat;
+        SetHunter(null);
         cat.CelebrateCatch();
         return true;
     }
@@ -87,28 +93,55 @@ internal sealed class ToyMouseBehavior
         }
         if (Activity == MouseActivity.Offering)
         {
-            _pause -= dt;
+            if (_presenting) _pause -= dt;
+            if (_presenting && _pause <= 0 && _recipient is not null && cats.Contains(_recipient))
+            {
+                _recipient.EatMouse();
+                Meals++;
+                Activity = MouseActivity.Eaten;
+                _pause = 3.4;
+                _captor = _recipient = null;
+                _presenting = false;
+                return;
+            }
             if (_captor is null || _recipient is null || !cats.Contains(_captor) || !cats.Contains(_recipient)
-                || !_captor.PlayfulMouse || !_recipient.CanAcceptGift || _pause <= 0)
+                || !_captor.PlayfulMouse || !_recipient.CanAcceptGift)
             {
                 ReleaseMouse(cats);
                 return;
+            }
+            var giftDistance = (_captor.Center - _recipient.Center).Length;
+            if (!_presenting)
+            {
+                // A delivery can cross an arbitrarily wide desktop. Only actual
+                // lack of progress cancels it, never the total travel time.
+                if (giftDistance < _giftBestDistance - 2)
+                {
+                    _giftBestDistance = giftDistance;
+                    _giftStalledFor = 0;
+                }
+                else _giftStalledFor += dt;
+                if (_giftStalledFor >= 3 && giftDistance > 195)
+                {
+                    ReleaseMouse(cats);
+                    return;
+                }
             }
             var holder = _presenting ? _recipient : _captor;
             var carriedDelta = Clamp(holder.Center + new Vector(-holder.Facing * 45, -12), area) - Position;
             if (carriedDelta.Length > .01)
                 Position += carriedDelta / carriedDelta.Length * Math.Min(EscapeSpeed * dt, carriedDelta.Length);
-            if (!_presenting && (_captor.Center - _recipient.Center).Length <= 195)
+            if (!_presenting && giftDistance <= 195)
             {
                 _captor.ReceiveLoveOffering();
                 _recipient.ReceiveLoveOffering();
                 Gifts++;
                 _presenting = true;
-                _pause = 1.2; // Let the recipient hold the gift before it wriggles free.
+                _pause = 1.2; // Transfer the gift before the recipient starts eating.
             }
             return;
         }
-        if (Activity is MouseActivity.Caught or MouseActivity.Delivered)
+        if (Activity is MouseActivity.Caught or MouseActivity.Delivered or MouseActivity.Eaten)
         {
             _pause -= dt;
             if (_pause <= 0)
@@ -118,11 +151,17 @@ internal sealed class ToyMouseBehavior
                 if (Activity == MouseActivity.Caught && _captor is not null && cats.Contains(_captor) && _recipient is not null)
                 {
                     Activity = MouseActivity.Offering;
-                    _pause = 10; // A moving or unreachable friend cannot keep the mouse captive indefinitely.
+                    _giftBestDistance = (_captor.Center - _recipient.Center).Length;
+                    _giftStalledFor = 0;
                 }
                 else { Reset(); _wait = 8 + _random.NextDouble() * 8; }
             }
             return;
+        }
+        if (Hunter is null || !cats.Contains(Hunter) || !Hunter.CanChaseMouse)
+        {
+            var available = cats.Where(cat => cat.CanChaseMouse).ToArray();
+            SetHunter(available.Length == 0 ? null : available[_random.Next(available.Length)]);
         }
         foreach (var cat in cats) if (TryCatch(cat)) return;
         if (Activity == MouseActivity.Collecting)
@@ -202,6 +241,13 @@ internal sealed class ToyMouseBehavior
     private void ResetWatch()
     {
         _watchPosition = Position; _watchTime = 0; _bestDistance = double.PositiveInfinity;
+    }
+
+    private void SetHunter(CatBehavior? hunter)
+    {
+        if (Hunter == hunter) return;
+        Hunter?.StopMouseChase();
+        Hunter = hunter;
     }
 
     private void StartEscape(IReadOnlyList<CatBehavior> cats)

@@ -10,7 +10,7 @@ def author_actions(rig, scene):
 
     def capture(action, frame):
         rig.animation_data.action = bpy.data.actions[action]
-        scene.frame_set(frame)
+        scene.frame_set(math.floor(frame), subframe=frame % 1)
         bpy.context.view_layer.update()
         return ({b.name: b.matrix_basis.copy() for b in rig.pose.bones},
                 {b.name: b.matrix.copy() for b in rig.pose.bones})
@@ -55,4 +55,5 @@ def author_actions(rig, scene):
         restore(pose)
         key_pose(frame)
     created['groom'] = action.name
+
     return created

@@ -2,6 +2,17 @@
 
 All notable CatX changes are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-09-16
+
+- Replaced the fixed movement-interval selector with natural random pauses between activities. Captures and gift deliveries take priority until complete; progress-based recovery replaces the 10-second delivery deadline.
+
+- Made the main window taller and pinned the safety reminder below the scrolling settings. Added an in-place illustration loop with winking, tail movement, sitting, and lying down.
+
+- One randomly selected eligible cat pursues the shared mouse at a time; another takes over if the hunter rests or is petted.
+- A successful mouse gift ends with the recipient eating it, using a non-graphic animation, before the next mouse visit.
+- Click a cat to have it lie down. Hold the left mouse button and move across its belly to rub it and hear a quiet purr. Cats get up after eight seconds without rubbing.
+- Added 280 realistic eating frames across all seven coats, reusing the supplied Blender eating action. Petting uses the existing lying-down animation.
+
 ## [1.3.0] - 2026-09-16
 
 - Added a chase watchdog: a mouse hovering or failing to make progress near cats chooses a committed escape route with brief protection from immediate recapture.

@@ -12,7 +12,7 @@ CatX is a friendly Windows 11 keyboard guard for anyone whose cat believes a key
 1. Open the [latest CatX release](https://github.com/digitalrcs/CatX/releases/latest).
 2. Download `CatX-Windows11-<version>.zip`, extract all files, and run `Setup.exe` for a normal Windows installation. The standalone installer and portable build may also be provided separately.
 3. Launch CatX on a 64-bit Windows 11 PC.
-4. Choose your cats, recovery shortcut, and movement interval.
+4. Choose your cats and recovery shortcut.
 5. Press **Enable keyboard guard** and immediately test the displayed shortcut.
 
 CatX is currently distributed as an unsigned community application. Windows SmartScreen may show **Windows protected your PC** on first launch. Confirm that the publisher is unknown, select **More info**, and choose **Run anyway** only if the download came from this repository. A future release may be code-signed.
@@ -43,11 +43,12 @@ Visit the **[CatX wiki](https://github.com/digitalrcs/CatX/wiki)** for a quick s
 - During natural play, awake cats occasionally approach companions and pause to greet them with a heart before resuming their own activities. Cursor play, toys, and naps take priority.
 - All cats can walk, sit, groom, nap anywhere with separate reserved spots, and get excited by quick cursor direction changes.
 - One shared mouse seeks a visible piece of cheese, picks it up, and carries it home. Cats can run after it and catch it; the mouse sometimes dodges them and delivers the cheese. A catch gets a playful celebration, and a successful delivery shows **+1 cheese**. Both play behaviors can be switched off.
-- Stalled chases trigger a committed mouse escape route with brief protection from recapture. Cats can bring captured mice to awake companions as love offerings, show hearts, and let the mouse wriggle free.
+- Stalled chases trigger a committed mouse escape route with brief protection from recapture. One randomly chosen cat chases at a time. Captured mice can be offered to an awake companion, who eats the gift with a non-graphic animation.
+- Click a cat to have it lie down. Hold the left mouse button and move over its belly to rub it and hear it purr. After eight seconds without rubbing, the cat gets up and resumes its activities. Transparent areas around cats remain click-through.
 - The Preview cats button and preview-action selector have been removed. Cats use natural behavior automatically. The local `--review` mode disables the guard and leaves saved preferences unchanged.
 - Includes a **No cat** preference for keyboard-only protection.
-- Animates a click-through cat within the working area of the monitor where the cursor was when the cat started, including monitors with negative coordinates.
-- Lets you choose how often the cat changes location.
+- Animates cats within the working area of the monitor where the cursor was when they started, including monitors with negative coordinates. Cat artwork accepts petting clicks; clear surrounding pixels pass clicks through.
+- Uses natural random pauses between activities; cats finish mouse-gift deliveries before returning to roaming or naps.
 - Can automatically enable the guard after an optional inactivity period; keyboard or mouse activity resets the timer.
 - Saves preferences locally in `%LOCALAPPDATA%\CatX\settings.json`.
 - Makes no network requests, requires no account, and collects no data.
@@ -107,7 +108,7 @@ Bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIB
 Additional project information:
 
 - [User guide](docs/USER_GUIDE.md)
-- [Printable PDF user guide](output/pdf/CatX-User-Guide-v1.3.0.pdf)
+- [Printable PDF user guide](output/pdf/CatX-User-Guide-v1.4.0.pdf)
 - [GitHub wiki](https://github.com/digitalrcs/CatX/wiki)
 - [Windows packaging and signing](docs/PACKAGING.md)
 - [Architecture](docs/ARCHITECTURE.md)
