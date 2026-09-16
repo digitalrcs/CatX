@@ -21,6 +21,12 @@ The mouse travels across the screen to find cheese and changes course during a c
 
 Sleeping cats do not all abandon their naps for every visit. Let the scene run to see different combinations of roaming, sleeping, chasing, and deliveries.
 
+## Escape recovery and love offerings
+
+In CatX 1.3.0, a mouse that hovers or stops making progress near cats for roughly 2.5 seconds chooses a committed escape route. Brief protection from recapture gives it time to get clear before normal chasing resumes.
+
+After a catch, the winning cat can carry the mouse to an awake companion. A **For you!** label marks the visit, both cats show hearts, and the recipient briefly holds the mouse before it wriggles free to seek cheese again. Visits time out if a companion cannot be reached, and the mouse is released if the companion disappears.
+
 ## Control the activity
 
 You can switch **Toy mouse visits** on or off while the cats are active. **Chase playful cursor** is a separate option, so either behavior can be enabled on its own.

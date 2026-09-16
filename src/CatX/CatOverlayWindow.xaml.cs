@@ -196,7 +196,7 @@ public partial class CatOverlayWindow : Window
         var cat = _behavior!;
         var excited = cat.Mood is CatMood.CursorChase or CatMood.MouseChase;
         var moving = cat.Speed > 8;
-        MoodIndicator.Text = cat.CaughtMouse ? "\u2605" : cat.Mood == CatMood.Sleeping ? "z z" : cat.Greeting ? "\u2665" : excited ? "!" : "";
+        MoodIndicator.Text = cat.LoveOffering ? "\u2665" : cat.CaughtMouse ? "\u2605" : cat.Mood == CatMood.Sleeping ? "z z" : cat.Greeting ? "\u2665" : excited ? "!" : "";
         // Keep the status glyph readable when the complete artwork is mirrored.
         MoodIndicator.RenderTransform = new ScaleTransform(cat.Facing, 1, 10, 10);
         if (_frames is not null)

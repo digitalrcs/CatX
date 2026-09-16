@@ -7,6 +7,102 @@ namespace CatX.Tests;
 public sealed class ToyMouseBehaviorTests
 {
     [TestMethod]
+    public void StalledMouseCommitsToEscapeThenResumesCheeseTrip()
+    {
+        var area = new Rect(-1280, -100, 1280, 800);
+        var cat = new CatBehavior(area, 1) { PlayfulMouse = false };
+        var mouse = new ToyMouseBehavior(42);
+        mouse.RequestVisit();
+        mouse.Step(.05, area, [], true);
+        SetMouse(mouse, "Activity", MouseActivity.SeekingCheese);
+        SetMouse(mouse, "Position", cat.Center + new Vector(100, 0));
+        SetMouse(mouse, "CheesePosition", cat.Center);
+        SetField(mouse, "_target", cat.Center);
+        SetField(mouse, "_nimble", true);
+        var origin = mouse.Position;
+        for (var i = 0; i < 100 && mouse.Escapes == 0; i++) mouse.Step(.05, area, [cat], true);
+        Assert.IsGreaterThan(0, mouse.Escapes, "An unreachable target must trigger recovery.");
+        for (var i = 0; i < 30; i++)
+        {
+            var before = mouse.Position;
+            mouse.Step(.05, area, [cat], true);
+            Assert.IsLessThanOrEqualTo(ToyMouseBehavior.EscapeSpeed * .05 + .001, (mouse.Position - before).Length);
+            Assert.IsTrue(area.Contains(mouse.Position));
+        }
+        Assert.IsGreaterThan(150d, (mouse.Position - origin).Length);
+        for (var i = 0; i < 3000 && mouse.Deliveries == 0; i++) mouse.Step(.05, area, [], true);
+        Assert.AreEqual(1, mouse.Deliveries);
+    }
+
+    [TestMethod]
+    public void CapturedMouseIsOfferedWithHeartsThenReleased()
+    {
+        var area = new Rect(0, 0, 1280, 800);
+        var cats = Enumerable.Range(0, 2).Select(i => new CatBehavior(area, i, i, 2) { ChaseCursor = false }).ToArray();
+        var mouse = new ToyMouseBehavior(7);
+        mouse.RequestVisit(); mouse.Step(.05, area, cats, true);
+        SetMouse(mouse, "Activity", MouseActivity.SeekingCheese);
+        SetMouse(mouse, "Position", cats[0].Center);
+        cats[0].PreviewPose(CatMood.MouseChase, .05);
+        Assert.IsTrue(mouse.TryCatch(cats[0]));
+        var offered = false;
+        for (var i = 0; i < 300 && mouse.Gifts == 0; i++)
+        {
+            mouse.Step(.05, area, cats, true);
+            offered |= mouse.Activity == MouseActivity.Offering;
+            foreach (var cat in cats) cat.Step(.05, area, new Point(), cats, mouse);
+        }
+        Assert.IsTrue(offered);
+        Assert.AreEqual(1, mouse.Gifts);
+        Assert.IsTrue(cats.All(cat => cat.LoveOffering));
+        for (var i = 0; i < 30 && mouse.Activity == MouseActivity.Offering; i++)
+        {
+            mouse.Step(.05, area, cats, true);
+            foreach (var cat in cats) cat.Step(.05, area, new Point(), cats, mouse);
+        }
+        Assert.AreEqual(MouseActivity.SeekingCheese, mouse.Activity);
+        Assert.IsNull(mouse.GiftCarrier);
+        Assert.AreEqual(1, mouse.Catches);
+        Assert.IsTrue(cats.All(cat => !mouse.TryCatch(cat)));
+    }
+
+    [TestMethod]
+    public void GiftTimeoutAndRemovedRecipientReleaseMouseAndResetClearsRecovery()
+    {
+        foreach (var removeFriend in new[] { false, true })
+        {
+            var area = new Rect(0, 0, 1280, 800);
+            var cats = Enumerable.Range(0, 2).Select(i => new CatBehavior(area, i, i, 2)).ToArray();
+            var mouse = new ToyMouseBehavior(7);
+            mouse.RequestVisit(); mouse.Step(.05, area, cats, true);
+            SetMouse(mouse, "Activity", MouseActivity.SeekingCheese);
+            SetMouse(mouse, "Position", cats[0].Center);
+            cats[0].PreviewPose(CatMood.MouseChase, .05);
+            Assert.IsTrue(mouse.TryCatch(cats[0]));
+            for (var i = 0; i < 45; i++) mouse.Step(.05, area, cats, true);
+            Assert.AreEqual(MouseActivity.Offering, mouse.Activity);
+            // Freeze the cats: even an unreachable recipient must not hold the scene.
+            for (var i = 0; i < 210 && mouse.Activity == MouseActivity.Offering; i++)
+                mouse.Step(.05, area, removeFriend ? [cats[0]] : cats, true);
+            Assert.AreEqual(MouseActivity.SeekingCheese, mouse.Activity);
+            Assert.AreEqual(0, mouse.Gifts);
+            mouse.Step(.05, area, cats, false);
+            Assert.IsFalse(mouse.Visible);
+            Assert.IsNull(mouse.GiftCarrier);
+            mouse.RequestVisit(); mouse.Step(.05, area, cats, true);
+            SetMouse(mouse, "Activity", MouseActivity.SeekingCheese);
+            SetMouse(mouse, "Position", cats[0].Center);
+            cats[0].PreviewPose(CatMood.MouseChase, .05);
+            Assert.IsTrue(mouse.TryCatch(cats[0]), "Reset must clear temporary escape protection.");
+        }
+    }
+
+    private static void SetMouse(ToyMouseBehavior mouse, string name, object value) =>
+        typeof(ToyMouseBehavior).GetProperty(name)!.SetValue(mouse, value);
+    private static void SetField(ToyMouseBehavior mouse, string name, object value) =>
+        typeof(ToyMouseBehavior).GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(mouse, value);
+
+    [TestMethod]
     public void MouseFindsCheeseCarriesItAndDeliversThroughSameHole()
     {
         foreach (var seed in new[] { 7, 42, 1234 })

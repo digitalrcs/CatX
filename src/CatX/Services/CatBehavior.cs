@@ -25,6 +25,10 @@ internal sealed class CatBehavior
     public const double NapSpacing = 170;
     public Point? NapSpot { get; private set; }
     private double _caughtFor;
+    private double _loveFor;
+    public bool LoveOffering => _loveFor > 0;
+    internal bool CanAcceptGift => PlayfulMouse && !_goingToBed && _napIn > 0
+        && Mood is not (CatMood.Sleeping or CatMood.LyingDown or CatMood.Waking);
     public bool CaughtMouse => _caughtFor > 0;
     public Point Position { get; private set; }
     public CatMood Mood { get; private set; } = CatMood.Idle;
@@ -54,6 +58,24 @@ internal sealed class CatBehavior
         if (dt == 0) return;
         MoodTime += dt;
         _caughtFor = Math.Max(0, _caughtFor - dt);
+        _loveFor = Math.Max(0, _loveFor - dt);
+        // A gift is a short, bounded visit. The recipient waits so the giver can
+        // actually arrive; the mouse owns the timeout and release lifecycle.
+        if (mouse?.GiftCarrier == this || mouse?.GiftRecipient == this || _loveFor > 0)
+        {
+            var recipient = mouse?.GiftRecipient;
+            var carrying = mouse?.GiftCarrier == this && recipient is not null;
+            var offset = carrying ? recipient!.Center - Center : new Vector();
+            if (carrying && offset.Length > 185)
+            {
+                Change(CatMood.Walking);
+                _velocity = offset / offset.Length * Math.Min(120, (offset.Length - 185) * 3);
+                Position = Clamp(Position + _velocity * dt, area);
+                if (Math.Abs(_velocity.X) > 2) Facing = _velocity.X > 0 ? -1 : 1;
+            }
+            else { Change(CatMood.Sitting); _velocity = new Vector(); }
+            return;
+        }
         if (Mood is not (CatMood.LyingDown or CatMood.Sleeping or CatMood.Waking)) _napIn -= dt;
         Position = Clamp(Position, area);
         if (NapSpot is Point reserved && Clamp(reserved, area) != reserved)
@@ -213,6 +235,15 @@ internal sealed class CatBehavior
     {
         _caughtFor = 2.5;
         _friend = null;
+        _velocity = new Vector();
+        Change(CatMood.Sitting);
+        _decisionIn = 3;
+    }
+
+    internal void ReceiveLoveOffering()
+    {
+        _loveFor = 2.5;
+        _caughtFor = 0;
         _velocity = new Vector();
         Change(CatMood.Sitting);
         _decisionIn = 3;

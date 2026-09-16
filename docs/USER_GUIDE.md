@@ -1,6 +1,6 @@
 # CatX Keyboard Guard - User Guide
 
-**Version 1.2.0**
+**Version 1.3.0**
 **Dan Roberts - DigitalRCS**
 
 CatX is a friendly Windows 11 keyboard guard for moments when a cat decides the keyboard is the best seat in the house. It temporarily ignores ordinary keyboard input while keeping the mouse available and showing an animated desktop cat.
@@ -31,9 +31,11 @@ Cats roam, greet companions, groom, and nap anywhere on the starting monitor. Ea
 
 One shared mouse finds visible cheese, carries it toward its hole, and tries to evade cats. Cats can run and catch it; some mouse trips succeed and display **+1 cheese**. A catch produces a brief playful celebration. **Chase playful cursor** and **Toy mouse visits** can be changed independently while cats are active. The hole stays stationary during a trip. No animation intercepts clicks.
 
+If the mouse hovers or cannot make progress near cats for roughly 2.5 seconds, it commits to a different escape route with brief protection from recapture. A cat can carry a captured mouse to an awake companion as a love offering. Both display hearts; the recipient briefly holds the mouse before it wriggles free and resumes its cheese trip. An unreachable companion cannot hold up the scene: the visit times out and releases the mouse.
+
 There is no Preview cats button or preview-action selector. Enabling the guard shows the selected cats using natural behavior. For a developer review with the keyboard guard disabled, launch `CatX.exe --review`; close the app to end the review.
 
-See [Animated cats](ANIMATED_CATS.md) for more detail. The included v1.2.0 PDF covers the current controls and behaviors.
+See [Animated cats](ANIMATED_CATS.md) for more detail. The included v1.3.0 PDF covers the current controls and behaviors.
 
 ### Unlock combination
 

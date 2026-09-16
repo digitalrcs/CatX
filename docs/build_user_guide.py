@@ -20,7 +20,7 @@ from reportlab.platypus import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "output" / "pdf" / "CatX-User-Guide-v1.2.0.pdf"
+OUTPUT = ROOT / "output" / "pdf" / "CatX-User-Guide-v1.3.0.pdf"
 LOGO = ROOT / "src" / "CatX" / "Assets" / "DigitalRCS_Logo.png"
 CAT_ICON = ROOT / "src" / "CatX" / "Assets" / "catx-app-icon.png"
 
@@ -212,7 +212,7 @@ def build_pdf():
             icon,
             Spacer(1, 0.18 * inch),
             Paragraph("CatX Keyboard Guard", title),
-            Paragraph("User Guide - Version 1.2.0", subtitle),
+            Paragraph("User Guide - Version 1.3.0", subtitle),
             Spacer(1, 0.22 * inch),
             callout(
                 "A friendly Windows 11 keyboard guard for the moments when your cat decides the keyboard is the best seat in the house.",
@@ -325,6 +325,8 @@ def build_pdf():
                     "Minimizing CatX moves it to the Windows notification area. Right-click the cat icon to reopen CatX, disable an active keyboard guard, or exit.",
                     "Cats use the starting monitor, greet companions, and nap anywhere in separate reserved spots.",
                     "One mouse fetches cheese and tries to escape running cats. Cats can catch it, or it can deliver cheese to its hole.",
+                    "If a chase stalls, the mouse commits to a new escape route with brief protection from recapture.",
+                    "A cat can carry a captured mouse to an awake companion as a love offering. Both show hearts before the mouse wriggles free. Visits time out if a companion cannot be reached.",
                     "Closing CatX removes its keyboard hook and restores normal input.",
                 ],
                 body,

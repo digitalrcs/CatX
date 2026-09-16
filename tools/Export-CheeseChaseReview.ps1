@@ -30,8 +30,8 @@ try {
     for($frame=0;$frame -lt 600*20;$frame++) {
         $toy.Step(.05,$area,$cats,$true)
         foreach($cat in $cats) { $cat.Step(.05,$area,[System.Windows.Point]::new(600,300),$cats,$toy) }
-        $key=if(@($cats | Where-Object { $_.Mood.ToString() -eq 'Sleeping' }).Count -eq 3){'Napping'}elseif($toy.CarryingCheese){'Carrying'}else{$toy.Activity.ToString()}
-        if($key -notin @('SeekingCheese','Carrying','Caught','Delivered','Napping') -or $seen.Contains($key)) { continue }
+        $key=if(@($cats | Where-Object { $_.LoveOffering }).Count -gt 0){'LoveOffering'}elseif(@($cats | Where-Object { $_.Mood.ToString() -eq 'Sleeping' }).Count -eq 3){'Napping'}elseif($toy.CarryingCheese){'Carrying'}else{$toy.Activity.ToString()}
+        if($key -notin @('SeekingCheese','Carrying','Caught','Offering','LoveOffering','Delivered','Napping') -or $seen.Contains($key)) { continue }
         $null=$seen.Add($key)
         $visual=[System.Windows.Media.DrawingVisual]::new(); $drawing=$visual.RenderOpen()
         $drawing.DrawRectangle([System.Windows.Media.BrushConverter]::new().ConvertFromString('#EEE9DF'),$null,$area)
@@ -63,8 +63,8 @@ try {
         $encoder.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
         $stream=[IO.File]::Create((Join-Path $Output "$key.png"))
         try { $encoder.Save($stream) } finally { $stream.Dispose() }
-        if($seen.Count -eq 5){ break }
+        if($seen.Count -eq 7){ break }
     }
-    if($seen.Count -ne 5) { throw "Missing render states; observed $($seen -join ', ')" }
-    "PASS: rendered seeking, carrying, catch, delivery, and separate naps. Catches=$($toy.Catches), deliveries=$($toy.Deliveries)."
+    if($seen.Count -ne 7) { throw "Missing render states; observed $($seen -join ', ')" }
+    "PASS: rendered seeking, carrying, catch, offering, hearts, delivery, and separate naps. Catches=$($toy.Catches), gifts=$($toy.Gifts), deliveries=$($toy.Deliveries)."
 } finally { foreach($window in $windows) { $window.Close() }; $app.Shutdown() }

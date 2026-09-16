@@ -88,10 +88,10 @@ internal sealed class ToyMouseWindow : Window
         _carriedCheese.Visibility = mouse.CarryingCheese ? Visibility.Visible : Visibility.Collapsed;
         Canvas.SetLeft(_carriedCheese, mouse.Position.X - Left - _facing.ScaleX * 34 - 12);
         Canvas.SetTop(_carriedCheese, mouse.Position.Y - Top - 6);
-        var finished = mouse.Activity is MouseActivity.Caught or MouseActivity.Delivered;
+        var finished = mouse.Activity is MouseActivity.Caught or MouseActivity.Delivered or MouseActivity.Offering;
         _outcome.Visibility = finished ? Visibility.Visible : Visibility.Collapsed;
-        _outcome.Text = mouse.Activity == MouseActivity.Caught ? "Caught!" : "+1 cheese";
-        var anchor = mouse.Activity == MouseActivity.Caught ? mouse.Position : mouse.Hole;
+        _outcome.Text = mouse.Activity == MouseActivity.Offering ? "\u2665 For you!" : mouse.Activity == MouseActivity.Caught ? "Caught!" : "+1 cheese";
+        var anchor = mouse.Activity == MouseActivity.Delivered ? mouse.Hole : mouse.Position;
         Canvas.SetLeft(_outcome, Math.Clamp(anchor.X - Left - 35, 0, Math.Max(0, Width - 90)));
         Canvas.SetTop(_outcome, Math.Max(0, anchor.Y - Top - 88));
     }

@@ -2,6 +2,11 @@
 
 All notable CatX changes are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-09-16
+
+- Added a chase watchdog: a mouse hovering or failing to make progress near cats chooses a committed escape route with brief protection from immediate recapture.
+- Cats can carry a captured mouse to an awake companion as a love offering. Both show hearts, then release the mouse; a timeout prevents an unreachable companion from holding up the scene.
+
 ## [1.2.0] - 2026-09-06
 
 - Cats can nap anywhere, reserving separate spots while allowing nearby sleepers.
