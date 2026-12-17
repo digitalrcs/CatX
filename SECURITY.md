@@ -14,6 +14,6 @@ Please do not open a public issue for a vulnerability that could prevent users f
 - The configured recovery chord removes the hook before updating the interface.
 - The mouse remains active.
 - Windows' secure `Ctrl + Alt + Delete` sequence is not interceptable by CatX.
-- CatX does not require elevation, install a driver, run a service, or make network requests.
+- CatX does not require elevation, install a driver, or run a service. CatX works offline. It checks GitHub for updates at startup unless launched with --no-update. It sends no keystrokes or settings.
 
 If CatX exits unexpectedly, Windows removes the process-owned hook and keyboard input returns.

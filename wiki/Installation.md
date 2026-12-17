@@ -20,7 +20,9 @@ Get files from the [official releases page](https://github.com/digitalrcs/CatX/r
 
 Follow the installer prompts, optionally create a desktop shortcut, and launch CatX. The installer targets the current Windows user.
 
-CatX release executables are currently unsigned. If SmartScreen appears, verify that the file came from the official release before using **More info → Run anyway**.
+Check that Windows identifies Daniel Roberts Jr. as the verified publisher.
+
+Choose **Check for updates** below the cat while the guard is off. If a newer release is available, select **Install** and confirm. You can cancel the download. CatX verifies the file and publisher before closing and opening Setup. For portable use, download the new ZIP from GitHub instead.
 
 ## Update
 
@@ -31,7 +33,7 @@ Exit CatX from its tray menu before running the newer installer. For portable us
 Run PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\CatX-Setup-1.4.0.exe -Algorithm SHA256
+Get-FileHash .\CatX-Setup-1.5.0.exe -Algorithm SHA256
 ```
 
 Compare the result with the matching filename in the release's `SHA256SUMS.txt`. Adjust the filename for the version you downloaded.

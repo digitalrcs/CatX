@@ -2,6 +2,11 @@
 
 All notable CatX changes are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-17
+
+- Signed the Windows app, installer and uninstaller with Azure Artifact Signing.
+- Added startup and manual GitHub update checks, cancellable downloads and verified Setup launch with user confirmation. Use `--no-update` to skip startup checks.
+
 ## [1.4.0] - 2026-09-16
 
 - Replaced the fixed movement-interval selector with natural random pauses between activities. Captures and gift deliveries take priority until complete; progress-based recovery replaces the 10-second delivery deadline.

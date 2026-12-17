@@ -4,7 +4,7 @@
 
 CatX keeps accidental paw presses out of your work while your chosen cats walk, groom, greet one another, and settle down for a nap. One playful mouse has its own mission: get the cheese home.
 
-[Download CatX](https://github.com/digitalrcs/CatX/releases/latest) · [Quick start](Quick-Start) · [Recovery help](Safety-and-Recovery) · [Printable guide](https://github.com/digitalrcs/CatX/blob/main/output/pdf/CatX-User-Guide-v1.4.0.pdf)
+[Download CatX](https://github.com/digitalrcs/CatX/releases/latest) · [Quick start](Quick-Start) · [Recovery help](Safety-and-Recovery) · [Printable guide](https://github.com/digitalrcs/CatX/blob/main/output/pdf/CatX-User-Guide-v1.5.0.pdf)
 
 ![CatX main window](https://raw.githubusercontent.com/digitalrcs/CatX/main/docs/images/main-window.png)
 
@@ -31,6 +31,6 @@ Choose from **12 cat styles**, with **up to eight cats together**. Mix illustrat
 
 > Test your selected recovery shortcut immediately after enabling the guard. The mouse remains usable; **Disable guard with mouse** restores typing.
 
-This wiki describes **CatX 1.4.0**. See the [changelog](https://github.com/digitalrcs/CatX/blob/main/CHANGELOG.md) for version history.
+This wiki describes **CatX 1.5.0**. See the [changelog](https://github.com/digitalrcs/CatX/blob/main/CHANGELOG.md) for version history.
 
 Created by **Dan Roberts · DigitalRCS**.

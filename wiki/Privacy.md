@@ -1,6 +1,6 @@
 # Local, private, offline
 
-CatX requires **no account**, makes **no network requests**, and has **no analytics or telemetry**.
+CatX works offline. It checks GitHub for updates at startup unless launched with --no-update. It sends no keystrokes or settings.
 
 ## What CatX uses
 

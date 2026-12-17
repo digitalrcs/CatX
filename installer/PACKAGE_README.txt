@@ -1,4 +1,4 @@
-CatX Keyboard Guard 1.2.0 for Windows 11
+CatX Keyboard Guard 1.5.0 for Windows 11
 Dan Roberts - DigitalRCS
 
 INSTALL
@@ -12,15 +12,14 @@ INSTALL
 Before enabling the keyboard guard, select and test a recovery shortcut.
 The mouse remains available while the guard is active.
 
-The installer is currently unsigned. Windows SmartScreen may display a warning.
-Confirm that this ZIP came from the official DigitalRCS CatX release before
-choosing More info and Run anyway.
+Check that Windows identifies Daniel Roberts Jr. as the verified publisher.
+
 
 The included CatX-User-Guide.pdf contains setup, safety, recovery,
 troubleshooting, privacy, and uninstall instructions.
 USER_GUIDE.md and ANIMATED_CATS.md describe Ctrl-click cat selection,
 separate nap spots, and shared mouse cheese trips with chases and catches.
-The PDF is the current 1.2.0 guide.
+The PDF is the current 1.5.0 guide.
 
 SYSTEM REQUIREMENTS
 

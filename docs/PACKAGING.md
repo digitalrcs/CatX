@@ -20,8 +20,8 @@ The script verifies the realistic frame manifest and all expected files, runs th
 
 The finished outputs are:
 
-- `dist\CatX-Setup-1.4.0.exe` - standalone installer.
-- `dist\CatX-Windows11-1.4.0.zip` - distribution package containing a root-level `Setup.exe`, the current 1.4.0 PDF guide, current Markdown user guide, animation addendum, README, and license.
+- `dist\CatX-Setup-1.5.0.exe` - standalone installer.
+- `dist\CatX-Windows11-1.5.0.zip` - distribution package containing a root-level `Setup.exe`, the current 1.5.0 PDF guide, current Markdown user guide, animation addendum, README, and license.
 
 An end user extracts the ZIP and runs `Setup.exe`.
 
@@ -31,19 +31,9 @@ For a nonstandard Inno Setup location:
 .\installer\Build-Installer.ps1 -InnoCompiler "D:\Tools\Inno Setup 6\ISCC.exe"
 ```
 
-## Code signing for public distribution
+## Code signing
 
-The repository does not contain a signing certificate or private key. For a public release, sign both the published `CatX.exe` and final setup executable with an organization-controlled code-signing certificate. Keep the private key and certificate password outside the repository and CI logs.
-
-Microsoft SignTool is included with the Windows SDK. Use SHA-256 for the file digest and RFC 3161 timestamp digest. Adapt the certificate selection and timestamp URL to the certificate provider:
-
-```powershell
-signtool sign /fd SHA256 /td SHA256 /tr "https://your-provider.example/timestamp" /sha1 "CERTIFICATE_THUMBPRINT" ".\publish\CatX\CatX.exe"
-signtool sign /fd SHA256 /td SHA256 /tr "https://your-provider.example/timestamp" /sha1 "CERTIFICATE_THUMBPRINT" ".\dist\CatX-Setup-1.4.0.exe"
-signtool verify /pa /v ".\dist\CatX-Setup-1.4.0.exe"
-```
-
-Official SignTool reference: [Microsoft Learn](https://learn.microsoft.com/windows/win32/seccrypto/signtool)
+Use Windows SDK SignTool and Azure Artifact Signing client tools. Set CATX_SIGNING_CONFIG to the absolute path of private signing metadata outside the checkout and sign in with Azure CLI before building. The script signs the app, Setup and uninstaller with timestamps. Publish the signed outputs with the portable ZIP and SHA256SUMS.txt using GitHub Releases. CI artifacts are for testing only.
 
 ## Release checklist
 

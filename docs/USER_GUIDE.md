@@ -1,11 +1,11 @@
 # CatX Keyboard Guard - User Guide
 
-**Version 1.4.0**
+**Version 1.5.0**
 **Dan Roberts - DigitalRCS**
 
 CatX is a friendly Windows 11 keyboard guard for moments when a cat decides the keyboard is the best seat in the house. It temporarily ignores ordinary keyboard input while keeping the mouse available and showing an animated desktop cat.
 
-CatX runs locally, requires no account, makes no network requests, and collects no data.
+CatX works offline. It checks GitHub for updates at startup unless launched with --no-update. It sends no keystrokes or settings.
 
 ## Install CatX
 
@@ -15,7 +15,9 @@ CatX runs locally, requires no account, makes no network requests, and collects 
 4. Optionally select **Create a desktop shortcut**.
 5. Choose **Install**, then **Launch CatX**.
 
-CatX installs for the current Windows user and does not require administrator privileges. If Windows SmartScreen identifies an unsigned build, verify that the installer came from the official CatX release before choosing **More info** and **Run anyway**. Never bypass a warning for a file from an unknown source.
+Check that Windows identifies Daniel Roberts Jr. as the verified publisher.
+
+Choose **Check for updates** below the cat while the guard is off. If a newer release is available, select **Install** and confirm. You can cancel the download. CatX verifies the file and publisher before closing and opening Setup. For portable use, download the new ZIP from GitHub instead.
 
 ## Choose your settings
 
@@ -41,7 +43,7 @@ Only the cat artwork accepts clicks; transparent space around it passes clicks t
 
 There is no Preview cats button or preview-action selector. Enabling the guard shows the selected cats using natural behavior. For a developer review with the keyboard guard disabled, launch `CatX.exe --review`; close the app to end the review.
 
-See [Animated cats](ANIMATED_CATS.md) for more detail. The included v1.4.0 PDF covers the current controls and behaviors.
+See [Animated cats](ANIMATED_CATS.md) for more detail. The included v1.5.0 PDF covers the current controls and behaviors.
 
 ### Unlock combination
 

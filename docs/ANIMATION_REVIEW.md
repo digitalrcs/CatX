@@ -13,4 +13,4 @@ For keyboard-safe developer review, run `CatX.exe --review` or **Start-Animation
 - Mouse: exactly one mouse serves the whole group. Watch it find and carry cheese, dodge chasing cats, and return home. Some trips end with a cat catching the mouse.
 - Multiple cats: different styles should appear together, start apart, and stop together. Each has independent activity timing. More realistic cats use more memory and rendering resources; reduce the count on smaller PCs.
 
-The application is the best place to check actual on-screen size and performance. The release remains unsigned. Earlier local review bundles also contain looping GIF previews; those GIFs are not required by the application.
+The application is the best place to check actual on-screen size and performance. Check that Windows identifies Daniel Roberts Jr. as the verified publisher. Earlier local review bundles also contain looping GIF previews; those GIFs are not required by the application.

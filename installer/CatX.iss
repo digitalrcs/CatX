@@ -1,11 +1,13 @@
 #define MyAppName "CatX Keyboard Guard"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.4.0"
+  #define MyAppVersion "1.5.0"
 #endif
 #define MyAppPublisher "Dan Roberts DigitalRCS"
 #define MyAppExeName "CatX.exe"
 
 [Setup]
+SignTool=catx
+SignedUninstaller=yes
 AppId={{B7DEB791-848A-44C6-9CC6-4CB34D80B176}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
@@ -46,7 +48,7 @@ Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription
 
 [Files]
 Source: "..\publish\CatX\CatX.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\output\pdf\CatX-User-Guide-v1.4.0.pdf"; DestDir: "{app}\Documentation"; DestName: "CatX-User-Guide.pdf"; Flags: ignoreversion
+Source: "..\output\pdf\CatX-User-Guide-v1.5.0.pdf"; DestDir: "{app}\Documentation"; DestName: "CatX-User-Guide.pdf"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\ANIMATED_CATS.md"; DestDir: "{app}\Documentation"; Flags: ignoreversion
 Source: "..\docs\ANIMATION_REVIEW.md"; DestDir: "{app}\Documentation"; Flags: ignoreversion

@@ -22,7 +22,7 @@ The file can be deleted at any time to reset preferences.
 
 ## Network and analytics
 
-CatX contains no networking, telemetry, advertising, analytics, crash-reporting, account, or update-checking code. GitHub may collect its own standard web and download information when someone visits this repository or downloads a release; that is governed by GitHub's policies, not by the CatX application.
+CatX works offline. It checks GitHub for updates at startup unless launched with --no-update. It sends no keystrokes or settings.
 
 ## Permissions
 

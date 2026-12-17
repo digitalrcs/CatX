@@ -20,7 +20,7 @@ from reportlab.platypus import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "output" / "pdf" / "CatX-User-Guide-v1.4.0.pdf"
+OUTPUT = ROOT / "output" / "pdf" / "CatX-User-Guide-v1.5.0.pdf"
 LOGO = ROOT / "src" / "CatX" / "Assets" / "DigitalRCS_Logo.png"
 CAT_ICON = ROOT / "src" / "CatX" / "Assets" / "catx-app-icon.png"
 
@@ -212,7 +212,7 @@ def build_pdf():
             icon,
             Spacer(1, 0.18 * inch),
             Paragraph("CatX Keyboard Guard", title),
-            Paragraph("User Guide - Version 1.4.0", subtitle),
+            Paragraph("User Guide - Version 1.5.0", subtitle),
             Spacer(1, 0.22 * inch),
             callout(
                 "A friendly Windows 11 keyboard guard for the moments when your cat decides the keyboard is the best seat in the house.",
@@ -222,7 +222,7 @@ def build_pdf():
             ),
             Spacer(1, 0.28 * inch),
             Paragraph("Created by <b>Dan Roberts - DigitalRCS</b>", centered),
-            Paragraph("Runs locally - No account - No network requests - No data collection", centered),
+            Paragraph("Works offline - No account - No telemetry", centered),
             PageBreak(),
         ]
     )
@@ -245,7 +245,7 @@ def build_pdf():
                 body,
             ),
             callout(
-                "<b>Source check:</b> If Windows SmartScreen identifies an unsigned build, verify that it came from the official CatX release before choosing <b>More info</b> and <b>Run anyway</b>. Never bypass a warning for a file from an unknown source.",
+                "Check that Windows identifies Daniel Roberts Jr. as the verified publisher. Choose Check for updates below the cat while the guard is off. If a newer release is available, select Install and confirm. You can cancel the download. CatX verifies the file and publisher before closing and opening Setup. For portable use, download the new ZIP from GitHub instead.",
                 small,
                 colors.HexColor("#FFF2D8"),
                 colors.HexColor("#D89B24"),
@@ -405,7 +405,7 @@ def build_pdf():
             Paragraph("Privacy, uninstall, and support", h1),
             Paragraph("Privacy", h2),
             Paragraph(
-                "CatX does not collect typed content, analytics, account information, or personal data. It makes no network requests. Preferences are stored locally in:",
+                "CatX does not collect typed content, analytics, account information, or personal data. CatX works offline. It checks GitHub for updates at startup unless launched with --no-update. It sends no keystrokes or settings. Preferences are stored locally in:",
                 body,
             ),
             Paragraph("%LOCALAPPDATA%\\CatX\\settings.json", code),

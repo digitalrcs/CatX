@@ -37,7 +37,7 @@ Find the cat icon in the Windows notification area, including the hidden-icons m
 
 ## CatX will not start
 
-Confirm Windows 11 x64, extract the full portable ZIP if using it, or reinstall from the [official release](https://github.com/digitalrcs/CatX/releases/latest). See [Installation](Installation) for unsigned-build and SmartScreen information.
+Confirm Windows 11 x64, extract the full portable ZIP if using it, or reinstall from the [official release](https://github.com/digitalrcs/CatX/releases/latest). See [Installation](Installation) for publisher information.
 
 ## Preferences are incorrect or keep resetting
 

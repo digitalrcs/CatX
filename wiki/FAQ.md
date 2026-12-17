@@ -25,7 +25,7 @@ The cats stay on the monitor where the cursor was when the guard started. Disabl
 Release builds include the .NET runtime. Blender is only needed to rebuild realistic animation assets.
 
 ### Does CatX send my keystrokes anywhere?
-No. CatX makes no network requests and does not record typed content. See [Privacy](Privacy).
+CatX works offline. It checks GitHub for updates at startup unless launched with --no-update. It sends no keystrokes or settings.
 
 ### Does minimizing stop protection?
 No. CatX remains in the notification area. Use its tray menu to reopen it, disable protection, or exit.

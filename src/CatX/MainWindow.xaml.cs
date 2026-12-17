@@ -31,6 +31,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        UpdateStatus.Text = $"CatX {CatUpdate.Current.ToString(3)}";
+        if (!_reviewOnly && !Environment.GetCommandLineArgs().Contains("--no-update"))
+            Loaded += async (_, _) => await CheckUpdatesAsync(false);
         _heroTimer.Tick += HeroTimer_Tick;
         IsVisibleChanged += (_, _) =>
         {
@@ -233,6 +236,7 @@ public partial class MainWindow : Window
 
     private void EnableGuard()
     {
+        if (_downloading) _updateToken?.Cancel();
         if (_reviewOnly) return;
         StopReview();
         try
@@ -277,6 +281,7 @@ public partial class MainWindow : Window
 
     private void UpdatePreferenceAvailability(bool locked)
     {
+        UpdateButton.IsEnabled = !locked && !_reviewOnly && !_reviewing;
         CatPickerButton.IsEnabled = CatPicker.IsEnabled = !locked && !_reviewing;
         if (!CatPickerButton.IsEnabled) CatPickerPopup.IsOpen = false;
         UnlockCombo.IsEnabled = AutoLockCombo.IsEnabled = !locked && !_reviewing;
@@ -307,6 +312,7 @@ public partial class MainWindow : Window
 
     private void AutoLockTimer_Tick(object? sender, EventArgs e)
     {
+        if (_downloading) return;
         if (_autoLockMonitoringStartedAt is null || _keyboardGuard.IsActive)
         {
             _autoLockTimer.Stop();
@@ -376,6 +382,7 @@ public partial class MainWindow : Window
             _trayIcon.Dispose();
             trayImage?.Dispose();
         }
+        _updateToken?.Cancel();
         base.OnClosing(e);
     }
 

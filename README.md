@@ -15,7 +15,9 @@ CatX is a friendly Windows 11 keyboard guard for anyone whose cat believes a key
 4. Choose your cats and recovery shortcut.
 5. Press **Enable keyboard guard** and immediately test the displayed shortcut.
 
-CatX is currently distributed as an unsigned community application. Windows SmartScreen may show **Windows protected your PC** on first launch. Confirm that the publisher is unknown, select **More info**, and choose **Run anyway** only if the download came from this repository. A future release may be code-signed.
+Check that Windows identifies Daniel Roberts Jr. as the verified publisher.
+
+Choose **Check for updates** below the cat while the guard is off. If a newer release is available, select **Install** and confirm. You can cancel the download. CatX verifies the file and publisher before closing and opening Setup. For portable use, download the new ZIP from GitHub instead.
 
 ## Meet CatX
 
@@ -51,7 +53,7 @@ Visit the **[CatX wiki](https://github.com/digitalrcs/CatX/wiki)** for a quick s
 - Uses natural random pauses between activities; cats finish mouse-gift deliveries before returning to roaming or naps.
 - Can automatically enable the guard after an optional inactivity period; keyboard or mouse activity resets the timer.
 - Saves preferences locally in `%LOCALAPPDATA%\CatX\settings.json`.
-- Makes no network requests, requires no account, and collects no data.
+- CatX works offline. It checks GitHub for updates at startup unless launched with --no-update. It sends no keystrokes or settings.
 - Keeps the mouse usable and cannot block Windows' secure `Ctrl + Alt + Delete` screen.
 - Minimizes to a cat icon in the Windows notification area with Open, Disable keyboard guard, and Exit commands.
 
@@ -108,7 +110,7 @@ Bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIB
 Additional project information:
 
 - [User guide](docs/USER_GUIDE.md)
-- [Printable PDF user guide](output/pdf/CatX-User-Guide-v1.4.0.pdf)
+- [Printable PDF user guide](output/pdf/CatX-User-Guide-v1.5.0.pdf)
 - [GitHub wiki](https://github.com/digitalrcs/CatX/wiki)
 - [Windows packaging and signing](docs/PACKAGING.md)
 - [Architecture](docs/ARCHITECTURE.md)

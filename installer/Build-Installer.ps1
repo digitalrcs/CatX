@@ -5,11 +5,13 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+. "$PSScriptRoot/Signing.ps1"
+Test-CodeSigning
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $project = Join-Path $repoRoot "src\CatX\CatX.csproj"
 $solution = Join-Path $repoRoot "CatX.sln"
 $publishDir = Join-Path $repoRoot "publish\CatX"
-$guide = Join-Path $repoRoot "output\pdf\CatX-User-Guide-v1.4.0.pdf"
+$guide = Join-Path $repoRoot "output\pdf\CatX-User-Guide-v1.5.0.pdf"
 $installerScript = Join-Path $PSScriptRoot "CatX.iss"
 $packageReadme = Join-Path $PSScriptRoot "PACKAGE_README.txt"
 
@@ -44,7 +46,8 @@ if (-not $InnoCompiler -or -not (Test-Path -LiteralPath $InnoCompiler)) {
     throw "Inno Setup 6 was not found. Install it from https://jrsoftware.org/isdl.php or pass -InnoCompiler."
 }
 
-& $InnoCompiler "/DMyAppVersion=$version" $installerScript
+Invoke-CodeSign (Join-Path $publishDir 'CatX.exe')
+& $InnoCompiler (Get-InnoSignToolArgument) "/DMyAppVersion=$version" $installerScript
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 
 $setup = Join-Path $repoRoot "dist\CatX-Setup-$version.exe"
@@ -52,6 +55,7 @@ if (-not (Test-Path -LiteralPath $setup)) {
     throw "Expected installer was not produced: $setup"
 }
 
+Assert-CatXSignature $setup
 $distDir = Join-Path $repoRoot "dist"
 $packageName = "CatX-Windows11-$version"
 $packageDir = Join-Path $distDir $packageName

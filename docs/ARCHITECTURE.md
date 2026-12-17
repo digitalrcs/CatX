@@ -45,10 +45,10 @@ The application icon and DigitalRCS logo are compiled WPF resources. Installer p
 
 - **Keyboard input:** observed and suppressed locally only while the guard is enabled; never stored or transmitted.
 - **Mouse input:** never hooked, suppressed, moved, or clicked. Its Windows last-input timestamp resets the optional inactivity timer. While an overlay is active, cursor coordinates are sampled in memory for play behavior and never persisted.
-- **Network:** CatX has no networking code.
+- **Network:** CatX works offline. It checks GitHub for updates at startup unless launched with --no-update. It sends no keystrokes or settings.
 - **Files:** CatX writes only its local preferences file during normal operation.
 - **Privileges:** standard user privileges are sufficient and expected.
 
 ## Release pipeline
 
-The Build workflow restores, compiles, publishes a self-contained `win-x64` executable, and uploads it as a workflow artifact. Pushing a `v*` tag runs the Release workflow, packages `CatX.exe` in a ZIP, and attaches it to a GitHub release. The executable is currently unsigned.
+The Build workflow restores, compiles, publishes a self-contained `win-x64` executable, and uploads it as a workflow artifact. Public releases are built and signed locally as described in PACKAGING.md.
