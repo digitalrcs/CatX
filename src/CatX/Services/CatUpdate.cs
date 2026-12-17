@@ -68,8 +68,10 @@ internal sealed record CatUpdate(Version Version, string Url, long Size, string 
     internal void Verify(FileStream file)
     {
         var info = FileVersionInfo.GetVersionInfo(file.Name);
+        // Inno Setup pads its version resource strings with spaces.
         if (file.Length != Size || !Convert.ToHexString(SHA256.HashData(file)).Equals(Digest, StringComparison.OrdinalIgnoreCase)
-            || info.ProductName != "CatX Keyboard Guard" || info.FileDescription != "CatX Keyboard Guard Installer"
+            || info.ProductName?.TrimEnd(' ') != "CatX Keyboard Guard"
+            || info.FileDescription?.TrimEnd(' ') != "CatX Keyboard Guard Installer"
             || new Version(info.FileMajorPart, info.FileMinorPart, info.FileBuildPart) != Version
             || VerifyPublisher(file.Name) != null) throw new InvalidDataException();
     }
