@@ -24,6 +24,10 @@ Check that Windows identifies Daniel Roberts Jr. as the verified publisher.
 
 Choose **Check for updates** below the cat while the guard is off. If a newer release is available, select **Install** and confirm. You can cancel the download. CatX verifies the file and publisher before closing and opening Setup. For portable use, download the new ZIP from GitHub instead.
 
+## Start at sign-in
+
+Select **Start CatX with Windows** below the auto-lock menu. Double-click the tray icon or open CatX again to restore the window. Clear the checkbox to stop automatic startup. Uninstalling removes the entry for the installed copy. For portable use, clear the setting before moving the folder.
+
 ## Update
 
 Exit CatX from its tray menu before running the newer installer. For portable use, extract the new release into its own folder and launch that copy after exiting the old one. Preferences are stored separately from the executable.
@@ -33,7 +37,7 @@ Exit CatX from its tray menu before running the newer installer. For portable us
 Run PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\CatX-Setup-1.5.0.exe -Algorithm SHA256
+Get-FileHash .\CatX-Setup-1.6.0.exe -Algorithm SHA256
 ```
 
 Compare the result with the matching filename in the release's `SHA256SUMS.txt`. Adjust the filename for the version you downloaded.

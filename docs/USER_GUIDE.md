@@ -1,11 +1,17 @@
 # CatX Keyboard Guard - User Guide
 
-**Version 1.5.0**
+**Version 1.6.0**
 **Dan Roberts - DigitalRCS**
 
 CatX is a friendly Windows 11 keyboard guard for moments when a cat decides the keyboard is the best seat in the house. It temporarily ignores ordinary keyboard input while keeping the mouse available and showing an animated desktop cat.
 
 CatX works offline. It checks GitHub for updates at startup unless launched with --no-update. It sends no keystrokes or settings.
+
+## Start with Windows
+
+Select **Start CatX with Windows** below the auto-lock menu to start quietly in the tray at sign-in. This option is off by default and applies only to your Windows account. The keyboard stays available until you enable the guard or your configured inactivity timer expires. Double-click the tray icon or launch CatX again to open the window.
+
+Clear the checkbox to stop automatic startup. For a portable copy, clear it before moving or deleting the folder. If Windows has disabled CatX under **Settings → Apps → Startup**, enable it there too.
 
 ## Install CatX
 
@@ -43,7 +49,7 @@ Only the cat artwork accepts clicks; transparent space around it passes clicks t
 
 There is no Preview cats button or preview-action selector. Enabling the guard shows the selected cats using natural behavior. For a developer review with the keyboard guard disabled, launch `CatX.exe --review`; close the app to end the review.
 
-See [Animated cats](ANIMATED_CATS.md) for more detail. The included v1.5.0 PDF covers the current controls and behaviors.
+See [Animated cats](ANIMATED_CATS.md) for more detail. The included v1.6.0 PDF covers the current controls and behaviors.
 
 ### Unlock combination
 

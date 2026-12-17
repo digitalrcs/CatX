@@ -81,6 +81,8 @@
                 <ComboBox x:Name="AutoLockCombo" Margin="0,5,0,16" SelectionChanged="PreferenceChanged">
                     <ComboBoxItem Content="Off" Tag="0"/><ComboBoxItem Content="30 seconds" Tag="30"/><ComboBoxItem Content="1 minute" Tag="60"/><ComboBoxItem Content="5 minutes" Tag="300"/><ComboBoxItem Content="15 minutes" Tag="900"/><ComboBoxItem Content="30 minutes" Tag="1800"/><ComboBoxItem Content="1 hour" Tag="3600"/>
                 </ComboBox>
+                <CheckBox x:Name="StartupCheck" Content="Start CatX with Windows" Margin="0,0,0,16"
+                          Click="Startup_Click" ToolTip="Start in the system tray when you sign in. Your auto-lock setting still applies."/>
                 <Border x:Name="StatusCard" Background="#FFF0CC" CornerRadius="8" Padding="12" Margin="0,0,0,14">
                     <DockPanel>
                         <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#D89B24" Margin="0,2,10,0" VerticalAlignment="Top"/>

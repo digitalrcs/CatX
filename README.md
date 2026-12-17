@@ -19,6 +19,8 @@ Check that Windows identifies Daniel Roberts Jr. as the verified publisher.
 
 Choose **Check for updates** below the cat while the guard is off. If a newer release is available, select **Install** and confirm. You can cancel the download. CatX verifies the file and publisher before closing and opening Setup. For portable use, download the new ZIP from GitHub instead.
 
+Select **Start CatX with Windows** to launch in the system tray when you sign in. This is off by default. Open CatX again to show the window. Your usual inactivity timer still applies.
+
 ## Meet CatX
 
 Set up your cats and keyboard guard in one simple window.
@@ -110,7 +112,7 @@ Bug reports and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIB
 Additional project information:
 
 - [User guide](docs/USER_GUIDE.md)
-- [Printable PDF user guide](output/pdf/CatX-User-Guide-v1.5.0.pdf)
+- [Printable PDF user guide](output/pdf/CatX-User-Guide-v1.6.0.pdf)
 - [GitHub wiki](https://github.com/digitalrcs/CatX/wiki)
 - [Windows packaging and signing](docs/PACKAGING.md)
 - [Architecture](docs/ARCHITECTURE.md)

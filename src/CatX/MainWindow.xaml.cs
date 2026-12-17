@@ -32,8 +32,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         UpdateStatus.Text = $"CatX {CatUpdate.Current.ToString(3)}";
-        if (!_reviewOnly && !Environment.GetCommandLineArgs().Contains("--no-update"))
-            Loaded += async (_, _) => await CheckUpdatesAsync(false);
+        StartupCheck.IsEnabled = !_reviewOnly && WindowsStartup.Current != null;
+        if (StartupCheck.IsEnabled) RefreshStartup();
         _heroTimer.Tick += HeroTimer_Tick;
         IsVisibleChanged += (_, _) =>
         {
@@ -214,7 +214,42 @@ public partial class MainWindow : Window
             Forms.ToolTipIcon.Info);
     }
 
-    private void ShowFromTray()
+    internal void Start(bool inTray)
+    {
+        if (inTray)
+        {
+            _trayTipShown = true;
+            MinimizeToTray();
+        }
+        else Show();
+        if (!_reviewOnly && !Environment.GetCommandLineArgs().Contains("--no-update"))
+            _ = CheckUpdatesAsync(false);
+    }
+
+    private void RefreshStartup()
+    {
+        try { StartupCheck.IsChecked = WindowsStartup.Current!.Enabled; }
+        catch (Exception ex) when (WindowsStartup.IsAccessError(ex))
+        {
+            StartupCheck.IsEnabled = false;
+            StartupCheck.ToolTip = "Windows startup settings are unavailable.";
+        }
+    }
+
+    private void Startup_Click(object sender, RoutedEventArgs e)
+    {
+        if (_reviewOnly || WindowsStartup.Current is not { } startup) return;
+        try { startup.Enabled = StartupCheck.IsChecked == true; }
+        catch (Exception ex) when (WindowsStartup.IsAccessError(ex))
+        {
+            StartupCheck.IsChecked = StartupCheck.IsChecked != true;
+            RefreshStartup();
+            System.Windows.MessageBox.Show(this, "Windows could not change the sign-in setting. " + ex.Message,
+                "CatX startup", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    internal void ShowFromTray()
     {
         ShowInTaskbar = true;
         Show();

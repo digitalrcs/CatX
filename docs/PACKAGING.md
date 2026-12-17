@@ -20,8 +20,8 @@ The script verifies the realistic frame manifest and all expected files, runs th
 
 The finished outputs are:
 
-- `dist\CatX-Setup-1.5.0.exe` - standalone installer.
-- `dist\CatX-Windows11-1.5.0.zip` - distribution package containing a root-level `Setup.exe`, the current 1.5.0 PDF guide, current Markdown user guide, animation addendum, README, and license.
+- `dist\CatX-Setup-1.6.0.exe` - standalone installer.
+- `dist\CatX-Windows11-1.6.0.zip` - distribution package containing a root-level `Setup.exe`, the current 1.6.0 PDF guide, current Markdown user guide, animation addendum, README, and license.
 
 An end user extracts the ZIP and runs `Setup.exe`.
 

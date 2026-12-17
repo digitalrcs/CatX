@@ -1,7 +1,6 @@
 <Application x:Class="CatX.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="MainWindow.xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <Color x:Key="Ink">#253238</Color>
         <Color x:Key="Cream">#FFF8E8</Color>

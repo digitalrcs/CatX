@@ -2,6 +2,11 @@
 
 All notable CatX changes are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-17
+
+- Added optional Windows sign-in startup in the system tray. Opening CatX again restores the running window.
+- Uninstalling removes the startup entry for that installation.
+
 ## [1.5.0] - 2026-12-17
 
 - Signed the Windows app, installer and uninstaller with Azure Artifact Signing.

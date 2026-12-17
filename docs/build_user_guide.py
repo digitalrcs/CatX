@@ -20,7 +20,7 @@ from reportlab.platypus import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "output" / "pdf" / "CatX-User-Guide-v1.5.0.pdf"
+OUTPUT = ROOT / "output" / "pdf" / "CatX-User-Guide-v1.6.0.pdf"
 LOGO = ROOT / "src" / "CatX" / "Assets" / "DigitalRCS_Logo.png"
 CAT_ICON = ROOT / "src" / "CatX" / "Assets" / "catx-app-icon.png"
 
@@ -212,7 +212,7 @@ def build_pdf():
             icon,
             Spacer(1, 0.18 * inch),
             Paragraph("CatX Keyboard Guard", title),
-            Paragraph("User Guide - Version 1.5.0", subtitle),
+            Paragraph("User Guide - Version 1.6.0", subtitle),
             Spacer(1, 0.22 * inch),
             callout(
                 "A friendly Windows 11 keyboard guard for the moments when your cat decides the keyboard is the best seat in the house.",
@@ -281,6 +281,7 @@ def build_pdf():
         [Paragraph("Desktop cat", small), Paragraph("Ctrl-click up to eight original or realistic cat names. Click the arrow again, click outside, or press Escape to close the list. Clear the selection for no cats.", small)],
         [Paragraph("Unlock combination", small), Paragraph("The private key combination that restores typing while the guard is active.", small)],
         [Paragraph("Auto-lock after no activity", small), Paragraph("Optional inactivity period. Keyboard or mouse activity resets the timer; the guard enables only after the full period with no input.", small)],
+        [Paragraph("Start CatX with Windows", small), Paragraph("Off by default. Start in the system tray when you sign in. Your inactivity timer still applies. Open CatX again to show the window.", small)],
     ]
     settings_table = Table(settings_data, colWidths=[1.5 * inch, 5.0 * inch], repeatRows=1)
     settings_table.setStyle(

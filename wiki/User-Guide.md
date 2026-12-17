@@ -11,6 +11,7 @@
 | **Toy mouse visits** | Enables one shared mouse and its cheese trips. |
 | **Unlock combination** | Selects the shortcut that restores ordinary keyboard input. |
 | **Auto-lock after no activity** | Enables protection after the selected idle period; **Off** keeps activation manual. |
+| **Start CatX with Windows** | Starts in the system tray at sign-in. Off by default. Your auto-lock setting still applies. |
 | **Enable keyboard guard** | Starts keyboard protection and shows your chosen cats. |
 
 Choose cats and timing settings before enabling the guard. The two play options can be changed independently while cats are active.
